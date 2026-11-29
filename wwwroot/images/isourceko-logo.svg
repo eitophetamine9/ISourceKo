@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <rect width="1024" height="1024" rx="180" fill="#FBFBF9"/>
+  <!-- Outer Teal Index Crest -->
+  <polygon points="240,200 294,200 294,620 512,774 730,620 730,200 784,200 784,650 512,842 240,650" fill="#0F766E"/>
+  <!-- Middle Electric Flame Chevron -->
+  <polygon points="312,560 512,700 712,560 712,610 512,750 312,610" fill="#FF5400"/>
+  <!-- Inner Oxford Ink Chevron -->
+  <polygon points="360,540 512,646 664,540 664,588 512,694 360,588" fill="#0C131F"/>
+  <!-- Archival Bone Halo -->
+  <rect x="296" y="174" width="432" height="384" rx="24" fill="#FBFBF9"/>
+  <!-- Open Academic Book -->
+  <polygon points="312,214 494,214 512,234 530,214 712,214 712,514 530,514 512,528 494,514 312,514" fill="#0C131F"/>
+  <polygon points="332,234 502,234 502,494 332,494" fill="#FBFBF9"/>
+  <polygon points="522,234 692,234 692,494 522,494" fill="#FBFBF9"/>
+  <!-- Teal Page Lines -->
+  <rect x="550" y="262" width="118" height="18" fill="#0F766E"/>
+  <rect x="550" y="300" width="118" height="18" fill="#0F766E"/>
+  <rect x="550" y="338" width="86" height="18" fill="#0F766E"/>
+  <!-- Bookmark Halo + Electric Flame Ribbon -->
+  <polygon points="478,404 546,404 546,612 512,578 478,612" fill="#FBFBF9"/>
+  <polygon points="488,404 536,404 536,594 512,566 488,594" fill="#FF5400"/>
+  <rect x="505" y="404" width="14" height="150" fill="#0C131F"/>
+  <!-- Centered Precision Lens + ISK Branding -->
+  <circle cx="512" cy="354" r="74" fill="#0C131F"/>
+  <circle cx="512" cy="354" r="54" fill="#FBFBF9"/>
+  <text x="512" y="366" text-anchor="middle" font-family="Georgia, 'Newsreader', serif" font-weight="700" font-size="34" fill="#0C131F" letter-spacing="1">ISK</text>
+</svg>

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="wwwroot/images/isourceko-logo.svg" alt="ISourceKO Logo" width="110" />
+</p>
+
 # ISourceKO — Academic Source Hub & Student Exchange
 
 <p align="center">

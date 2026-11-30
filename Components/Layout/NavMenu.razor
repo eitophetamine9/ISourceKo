@@ -57,21 +57,27 @@
             <div class="hidden md:flex items-center gap-3">
                 <div class="theme-switcher-pill inline-flex items-center p-0.5 rounded-lg border text-xs font-semibold" role="group" aria-label="Reading theme">
                     <button type="button"
+                            data-theme-btn="parchment"
+                            aria-pressed='@(currentTheme == "parchment" ? "true" : "false")'
                             @onclick='() => SetTheme("parchment")'
                             title="Light Parchment"
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all @(currentTheme == "parchment" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all hover:opacity-90">
                         Parchment
                     </button>
                     <button type="button"
+                            data-theme-btn="sepia"
+                            aria-pressed='@(currentTheme == "sepia" ? "true" : "false")'
                             @onclick='() => SetTheme("sepia")'
                             title="Sepia Reading Theme"
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all @(currentTheme == "sepia" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all hover:opacity-90">
                         Sepia
                     </button>
                     <button type="button"
+                            data-theme-btn="dark"
+                            aria-pressed='@(currentTheme == "dark" ? "true" : "false")'
                             @onclick='() => SetTheme("dark")'
                             title="Dark Archive Theme"
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all @(currentTheme == "dark" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] transition-all hover:opacity-90">
                         Dark
                     </button>
                 </div>
@@ -126,18 +132,24 @@
                 <span class="text-oxford-500 font-semibold">Reading Theme:</span>
                 <div class="theme-switcher-pill inline-flex items-center p-0.5 rounded-lg border text-xs font-semibold">
                     <button type="button"
+                            data-theme-btn="parchment"
+                            aria-pressed='@(currentTheme == "parchment" ? "true" : "false")'
                             @onclick='() => SetTheme("parchment")'
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] @(currentTheme == "parchment" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] hover:opacity-90">
                         Parchment
                     </button>
                     <button type="button"
+                            data-theme-btn="sepia"
+                            aria-pressed='@(currentTheme == "sepia" ? "true" : "false")'
                             @onclick='() => SetTheme("sepia")'
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] @(currentTheme == "sepia" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] hover:opacity-90">
                         Sepia
                     </button>
                     <button type="button"
+                            data-theme-btn="dark"
+                            aria-pressed='@(currentTheme == "dark" ? "true" : "false")'
                             @onclick='() => SetTheme("dark")'
-                            class="theme-btn px-2.5 py-1 rounded text-[11px] @(currentTheme == "dark" ? "theme-btn-active font-bold shadow-subtle" : "hover:opacity-90")">
+                            class="theme-btn px-2.5 py-1 rounded text-[11px] hover:opacity-90">
                         Dark
                     </button>
                 </div>

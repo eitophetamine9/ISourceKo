@@ -124,9 +124,12 @@ header {
   color: #0C131F;
 }
 
-.theme-btn-active {
+.theme-btn-active,
+html:not(.theme-sepia):not(.theme-dark) .theme-btn[data-theme-btn="parchment"] {
   background-color: #FFFFFF !important;
   color: #0C131F !important;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(12, 19, 31, 0.06);
 }
 
 /* WARM SEPIA THEME */
@@ -175,9 +178,13 @@ html.theme-sepia .theme-btn {
 }
 
 body.theme-sepia .theme-btn-active,
-html.theme-sepia .theme-btn-active {
+html.theme-sepia .theme-btn-active,
+body.theme-sepia .theme-btn[data-theme-btn="sepia"],
+html.theme-sepia .theme-btn[data-theme-btn="sepia"] {
   background-color: #EDE5D8 !important;
   color: #3D2F1D !important;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(12, 19, 31, 0.06);
 }
 
 /* DARK ARCHIVE OLED THEME */
@@ -257,9 +264,13 @@ html.theme-dark .theme-btn:hover {
 }
 
 body.theme-dark .theme-btn-active,
-html.theme-dark .theme-btn-active {
+html.theme-dark .theme-btn-active,
+body.theme-dark .theme-btn[data-theme-btn="dark"],
+html.theme-dark .theme-btn[data-theme-btn="dark"] {
   background-color: #FF5400 !important;
   color: #FFFFFF !important;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(12, 19, 31, 0.06);
 }
 
 body.theme-dark .text-oxford-950,

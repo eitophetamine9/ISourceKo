@@ -60,7 +60,7 @@
             </header>
 
             <!-- Scrollable Chat Canvas -->
-            <div class="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 space-y-5" data-lenis-prevent>
+            <div @ref="chatScrollContainer" class="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5 space-y-5" data-lenis-prevent>
                 @if (!AssistantService.IsConfigured)
                 {
                     <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">
@@ -308,7 +308,10 @@
     private static readonly Regex InlineTokenRegex = new(@"(\*\*[^*]+\*\*|`[^`]+`)", RegexOptions.Compiled);
 
     private readonly List<ChatTurn> thread = new();
+    private ElementReference chatScrollContainer;
     private bool hasLoadedSession = false;
+    private bool wasOpen = false;
+    private bool needsScrollToBottom = false;
     private string questionText = string.Empty;
     private string? pendingQuestion;
     private bool isThinking = false;
@@ -332,14 +335,23 @@
     private IEnumerable<StarterPrompt> ActiveStarterPrompts =>
         Sources.Count > 0 ? GroundedStarters : HelperStarters;
 
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !wasOpen && thread.Any())
+        {
+            needsScrollToBottom = true;
+        }
+        wasOpen = IsOpen;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!hasLoadedSession)
         {
-            hasLoadedSession = true;
             try
             {
                 var json = await JS.InvokeAsync<string>("isourcekoStorage.getSaraiSessionThread");
+                hasLoadedSession = true;
                 if (!string.IsNullOrWhiteSpace(json) && json != "[]")
                 {
                     var restored = JsonSerializer.Deserialize<List<ChatTurn>>(json);
@@ -347,12 +359,31 @@
                     {
                         thread.Clear();
                         thread.AddRange(restored.TakeLast(20));
+                        if (IsOpen)
+                        {
+                            needsScrollToBottom = true;
+                        }
                         StateHasChanged();
                     }
                 }
             }
             catch { }
         }
+
+        if (needsScrollToBottom && IsOpen)
+        {
+            needsScrollToBottom = false;
+            await ScrollChatToBottomAsync();
+        }
+    }
+
+    private async Task ScrollChatToBottomAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("isourcekoStorage.scrollElementToBottom", chatScrollContainer);
+        }
+        catch { }
     }
 
     private async Task RunQuickPrompt(string prompt)
@@ -369,11 +400,13 @@
         pendingQuestion = currentQuestion;
         isThinking = true;
         errorMessage = null;
+        StateHasChanged();
+        await ScrollChatToBottomAsync();
 
         try
         {
             var history = thread
-                .TakeLast(8)
+                .TakeLast(20)
                 .Select(t => new ChatTurnContext(t.Question, t.Answer))
                 .ToList();
 
@@ -402,6 +435,9 @@
         {
             pendingQuestion = null;
             isThinking = false;
+            needsScrollToBottom = true;
+            StateHasChanged();
+            await ScrollChatToBottomAsync();
         }
     }
 

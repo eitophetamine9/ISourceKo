@@ -5,9 +5,18 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
   }
   
-  /* Seamless Dynamic Scrollbar */
+  /* Subtle inner-container scrollbar */
   ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
@@ -24,7 +33,7 @@
     background: rgba(12, 19, 31, 0.4);
   }
   
-  /* Firefox */
+  /* Firefox inner containers */
   * {
     scrollbar-width: thin;
     scrollbar-color: rgba(12, 19, 31, 0.2) transparent;
@@ -33,6 +42,8 @@
   body {
     @apply bg-bone text-oxford antialiased min-h-screen font-sans;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
   }
 }
 
@@ -264,13 +275,10 @@ html.theme-dark .theme-btn:hover {
 }
 
 body.theme-sepia .reading-progress-rail,
-html.theme-sepia .reading-progress-rail {
-  background-color: rgba(212, 198, 178, 0.5) !important;
-}
-
+html.theme-sepia .reading-progress-rail,
 body.theme-dark .reading-progress-rail,
 html.theme-dark .reading-progress-rail {
-  background-color: rgba(30, 43, 62, 0.7) !important;
+  background-color: transparent !important;
 }
 
 body.theme-dark .theme-btn-active,

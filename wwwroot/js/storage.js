@@ -399,6 +399,15 @@ window.isourcekoStorage = (function () {
             } catch {
                 return false;
             }
+        },
+
+        scrollElementToBottom: function (el) {
+            try {
+                if (!el) return;
+                requestAnimationFrame(function () {
+                    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+                });
+            } catch { }
         }
     };
 })();

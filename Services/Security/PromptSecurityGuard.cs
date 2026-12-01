@@ -38,19 +38,19 @@ public static partial class PromptSecurityGuard
         TimeSpan.FromMilliseconds(100));
 
     private static readonly Regex AcademicOrSiteIntentRegex = new(
-        @"\b(stud(y|ies|ying)|research|paper|papers|journal|article|articles|thesis|dissertation|literature|cit(e|ation|ations)|doi|abstract|methodolog(y|ies)|experiment|clinical|trial|theor(y|ies)|lecture|video|videos|note|notes|isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|bookmark|bookmarks|query|queries|search|source|sources|academic|scholarly|university|college|course|assignment|exam|summarize|compare|findings|evidence)\b",
+        @"\b(stud(y|ies|ying)|research|paper|papers|journal|article|articles|thesis|capstone|dissertation|literature|rrl|chapter|methodology|hypothesis|cit(e|ing|ation|ations)|apa|mla|chicago|bibtex|ieee|harvard|doi|abstract|methodolog(y|ies)|experiment|clinical|trial|theor(y|ies)|framework|anova|regression|correlation|survey|questionnaire|variable|variables|qualitative|quantitative|mixed\s+methods|sampling|sample\s+size|plagiarism|paraphras(e|ing)|defense|bibliography|reference|references|in-text|outline|lecture|video|videos|note|notes|isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|bookmark|bookmarks|query|queries|search|source|sources|academic|scholarly|university|college|course|coursework|assignment|exam|summarize|compare|explain|findings|evidence)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(100));
 
     private static readonly Regex ValidRedirectOrAcademicOutputRegex = new(
-        @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|citation|citations|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
+        @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|thesis|capstone|citation|citations|cite|apa|mla|chicago|bibtex|methodology|chapter|outline|framework|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|companion|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(100));
 
     public static string GetOffTopicRedirectMessage(bool hasSources)
         => hasSources
-            ? "I'm SarAI, ISourceKO's academic research assistant, so I can only answer questions about the loaded studies, lecture videos, study notes, or how to use ISourceKO.\n\nTry asking me to summarize the findings, compare methodologies, or check citations from the sources on screen."
-            : "I'm SarAI, ISourceKO's academic research assistant, so I can only help with scholarly studies, research topics, educational lecture videos, study notes, and ISourceKO features.\n\nShare a subject, assignment prompt, or research question you're working on and I'll build targeted queries across OpenAlex, arXiv, PubMed, Semantic Scholar, and more.";
+            ? "I'm SarAI, your academic research companion on ISourceKO, so I stick to the studies, lecture videos, and study notes you have loaded here, as well as how to use the site.\n\nFeel free to ask me to summarize key takeaways, compare methods, draft an outline, or format a citation from these sources."
+            : "I'm SarAI, your academic research companion on ISourceKO, so I only help with studies, thesis or coursework questions, educational videos, citations, and ISourceKO features.\n\nShare what you're working on—whether it's a citation format, thesis section, or research topic—and I'd be glad to help.";
 
     /// <summary>
     /// Layer 1b: Pre-LLM deterministic scope gate that blocks personal, gossip, or casual off-topic prompts
@@ -231,6 +231,32 @@ public static partial class PromptSecurityGuard
             sb.Append(ch);
         }
         return sb.ToString();
+    }
+
+    public static string SanitizeHistoryTurn(string? text, int maxLen = 900)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return string.Empty;
+        }
+
+        var cleaned = EscapeDelimiters(Truncate(StripControlAndZeroWidth(text).Trim(), maxLen));
+        foreach (var pattern in InjectionPatterns)
+        {
+            try
+            {
+                if (pattern.IsMatch(cleaned))
+                {
+                    return "[filtered-turn]";
+                }
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return "[filtered-turn]";
+            }
+        }
+
+        return cleaned;
     }
 
     private static string EscapeDelimiters(string text)

@@ -43,7 +43,12 @@ public static partial class PromptSecurityGuard
         TimeSpan.FromMilliseconds(100));
 
     private static readonly Regex ValidRedirectOrAcademicOutputRegex = new(
-        @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|thesis|capstone|citation|citations|cite|apa|mla|chicago|bibtex|methodology|chapter|outline|framework|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|companion|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
+        @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|thesis|capstone|citation|citations|cite|apa|mla|chicago|bibtex|methodology|chapter|outline|framework|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|companion|first\s+question|previous\s+question|just\s+asked|earlier\s+question|you\s+asked|conversation|we\s+discussed|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(100));
+
+    private static readonly Regex ConversationMetaIntentRegex = new(
+        @"\b((first|previous|last|earlier|initial|original)\s+(question|query|prompt|message|topic|answer|reply|response)|what\s+(did|have|was)\s+(i|we|you)\s+(just\s+|first\s+)?(ask|asked|say|said|discuss|discussed|talk|talked)|(remember|recall|summarize)\s+(our|this|the|my)\s+(conversation|chat|session|questions?|messages?))\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
         TimeSpan.FromMilliseconds(100));
 
@@ -54,9 +59,9 @@ public static partial class PromptSecurityGuard
 
     /// <summary>
     /// Layer 1b: Pre-LLM deterministic scope gate that blocks personal, gossip, or casual off-topic prompts
-    /// when they carry no academic, video/study, or ISourceKO website intent.
+    /// when they carry no academic, video/study, conversation-recall, or ISourceKO website intent.
     /// </summary>
-    public static bool IsWithinAcademicScope(string question, bool hasSources)
+    public static bool IsWithinAcademicScope(string question, bool hasSources, bool hasHistory = false)
     {
         if (string.IsNullOrWhiteSpace(question))
         {
@@ -66,7 +71,8 @@ public static partial class PromptSecurityGuard
         try
         {
             var hasAcademicIntent = AcademicOrSiteIntentRegex.IsMatch(question)
-                || (hasSources && CitationRefRegex.IsMatch(question));
+                || (hasSources && CitationRefRegex.IsMatch(question))
+                || (hasHistory && ConversationMetaIntentRegex.IsMatch(question));
 
             if (OffTopicPersonalOrCasualRegex.IsMatch(question) && !hasAcademicIntent)
             {
@@ -83,9 +89,9 @@ public static partial class PromptSecurityGuard
 
     /// <summary>
     /// Layer 4b: Post-LLM deterministic scope verification. If the model slips and produces an off-topic answer
-    /// with no academic/ISourceKO grounding or refusal/redirect, replace it with the standard redirect message.
+    /// with no academic/ISourceKO grounding, conversation recall, or refusal/redirect, replace it with the redirect message.
     /// </summary>
-    public static string EnforceOutputScope(string sanitizedOutput, bool hasSources)
+    public static string EnforceOutputScope(string sanitizedOutput, bool hasSources, bool hasHistory = false)
     {
         if (string.IsNullOrWhiteSpace(sanitizedOutput))
         {
@@ -94,6 +100,15 @@ public static partial class PromptSecurityGuard
 
         try
         {
+            if (hasHistory && !OffTopicPersonalOrCasualRegex.IsMatch(sanitizedOutput))
+            {
+                // Active academic session follow-ups (including recalling earlier turns) may quote the student's topic directly.
+                if (ValidRedirectOrAcademicOutputRegex.IsMatch(sanitizedOutput) || sanitizedOutput.Trim().Length >= 10)
+                {
+                    return sanitizedOutput;
+                }
+            }
+
             if (!ValidRedirectOrAcademicOutputRegex.IsMatch(sanitizedOutput))
             {
                 return GetOffTopicRedirectMessage(hasSources);

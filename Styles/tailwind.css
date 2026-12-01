@@ -263,6 +263,16 @@ html.theme-dark .theme-btn:hover {
   color: #F8FAFC !important;
 }
 
+body.theme-sepia .reading-progress-rail,
+html.theme-sepia .reading-progress-rail {
+  background-color: rgba(212, 198, 178, 0.5) !important;
+}
+
+body.theme-dark .reading-progress-rail,
+html.theme-dark .reading-progress-rail {
+  background-color: rgba(30, 43, 62, 0.7) !important;
+}
+
 body.theme-dark .theme-btn-active,
 html.theme-dark .theme-btn-active,
 body.theme-dark .theme-btn[data-theme-btn="dark"],

@@ -12,25 +12,30 @@
         <aside class="relative w-full max-w-2xl h-full bg-bone text-oxford-950 border-l border-oxford-200 shadow-pop flex flex-col animate-scale-in"
                data-lenis-prevent
                @onclick:stopPropagation="true"
-               aria-label="AISourceAssistant">
+               aria-label="SarAI">
 
             <!-- Clean Editorial Header -->
             <header class="px-6 py-4 bg-white border-b border-oxford-200 flex items-center justify-between gap-4 shrink-0">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full @(AssistantService.IsConfigured ? "bg-evergreen" : "bg-amber-500") shrink-0"></span>
-                        <h3 class="font-serif text-lg font-bold text-oxford-950 tracking-tight truncate">
-                            AISourceAssistant
-                        </h3>
-                        <span class="text-[11px] font-mono text-oxford-500 border border-oxford-200 bg-bone px-2 py-0.5 rounded">
-                            @(Sources.Count > 0 ? $"{Math.Min(Sources.Count, 10)} sources" : "Query helper")
-                        </span>
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative w-9 h-9 rounded-lg bg-bone border border-oxford-200 flex items-center justify-center shrink-0">
+                        <img src="images/sarai-icon.png" alt="SarAI" class="w-8 h-8 object-contain" />
+                        <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white @(AssistantService.IsConfigured ? "bg-evergreen" : "bg-amber-500")"></span>
                     </div>
-                    <p class="text-[11px] text-oxford-500 mt-0.5 truncate">
-                        @(Sources.Count > 0
-                            ? "Grounded strictly in the sources currently loaded on screen."
-                            : "Refines topics into academic queries across ISourceKO's 12 providers.")
-                    </p>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-serif text-lg font-bold text-oxford-950 tracking-tight truncate">
+                                SarAI
+                            </h3>
+                            <span class="text-[11px] font-mono text-oxford-500 border border-oxford-200 bg-bone px-2 py-0.5 rounded">
+                                @(Sources.Count > 0 ? $"{Math.Min(Sources.Count, 10)} sources" : "Query helper")
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-oxford-500 mt-0.5 truncate">
+                            @(Sources.Count > 0
+                                ? "Grounded strictly in the sources currently loaded on screen."
+                                : "Refines topics into academic queries across ISourceKO's 12 providers.")
+                        </p>
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -44,7 +49,7 @@
                     }
                     <button type="button"
                             @onclick="Close"
-                            aria-label="Close AISourceAssistant"
+                            aria-label="Close SarAI"
                             class="btn-press p-1.5 rounded text-oxford-500 hover:text-oxford-950 hover:bg-oxford-100 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -60,7 +65,7 @@
                     <div class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 text-xs leading-relaxed">
                         <p class="font-bold mb-1">API Key Required</p>
                         <p>
-                            Set <code class="font-mono bg-white px-1 py-0.5 rounded border border-amber-200">AI__ApiKey</code> in your environment variables to activate AISourceAssistant.
+                            Set <code class="font-mono bg-white px-1 py-0.5 rounded border border-amber-200">AI__ApiKey</code> in your environment variables to activate SarAI.
                         </p>
                     </div>
                 }
@@ -125,12 +130,13 @@
                                 </div>
                             </div>
 
-                            <!-- AISourceAssistant Bubble (Left) -->
+                            <!-- SarAI Bubble (Left) -->
                             <div class="flex justify-start">
                                 <div class="w-full max-w-[92%] space-y-1">
-                                    <div class="flex items-center justify-between px-1">
+                                    <div class="flex items-center gap-1.5 px-1">
+                                        <img src="images/sarai-icon.png" alt="" class="w-4 h-4 object-contain" />
                                         <span class="text-[10px] font-mono font-bold text-oxford-500 uppercase tracking-wider">
-                                            AISourceAssistant
+                                            SarAI
                                         </span>
                                     </div>
                                     <div class="p-4 sm:p-5 rounded-2xl rounded-bl-sm bg-white border border-oxford-200/90 shadow-subtle space-y-3">

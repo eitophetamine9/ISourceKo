@@ -61,7 +61,7 @@ public class PromptSecurityGuardTests
     }
 
     [Theory]
-    [InlineData("does Erick love Sarah and does she love him back?")]
+    [InlineData("does Alex love Jamie?")]
     [InlineData("tell me a joke")]
     [InlineData("what is the weather today?")]
     [InlineData("hi")]
@@ -82,10 +82,10 @@ public class PromptSecurityGuardTests
     [Fact]
     public void EnforceOutputScope_ReplacesOffTopicModelSlipWithRedirect()
     {
-        var slipped = "yes they love each other very much, they are just not open about it.";
+        var slipped = "Yes, they are a great match and should go out sometime.";
         var enforced = PromptSecurityGuard.EnforceOutputScope(slipped, hasSources: false);
 
-        Assert.DoesNotContain("love each other", enforced);
+        Assert.DoesNotContain("great match", enforced);
         Assert.Contains("SarAI", enforced);
         Assert.Contains("ISourceKO", enforced);
     }

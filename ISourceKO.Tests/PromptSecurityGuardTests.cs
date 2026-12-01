@@ -100,4 +100,14 @@ public class PromptSecurityGuardTests
         Assert.Contains("SarAI", enforced);
         Assert.Contains("ISourceKO", enforced);
     }
+
+    [Theory]
+    [InlineData("what was the question I just asked?")]
+    [InlineData("what was my first question in this chat?")]
+    public void SessionRecallQuestions_PassPreAndPostScopeGuardsWhenHistoryExists(string recallQuestion)
+    {
+        Assert.True(PromptSecurityGuard.IsWithinAcademicScope(recallQuestion, hasSources: false, hasHistory: true));
+        var sampleReply = "Your first question was: \"What are the effects of sleep deprivation on memory?\"";
+        Assert.Equal(sampleReply, PromptSecurityGuard.EnforceOutputScope(sampleReply, hasSources: false, hasHistory: true));
+    }
 }

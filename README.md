@@ -48,7 +48,26 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 
 ## Release Notes & Patch History
 
-### Version 2.2 Patch Notes
+### Version 2.2.1 Patch Notes
+
+> [!NOTE]
+> Version 2.2.1 adds account-free browser session memory to **SarAI**, enables direct answers for study, thesis, and citation questions without requiring a search query first, and refines SarAI's voice into a warm, approachable, emoji-free scholarly companion backed by deterministic multi-layer scope enforcement.
+
+- **Account-Free Session Conversation Memory (`storage.js` + `ResearchAssistantModal.razor`)**:
+  - Persists SarAI's conversation thread (up to the last 20 turns) in browser `sessionStorage` (`isourceko_sarai_session_v1`) so chat history survives page navigation and refreshes within the current browser session and clears automatically when the tab closes or when **Clear** is clicked.
+  - Passes up to the last 6–8 sanitized conversation turns (`ChatTurnContext`) to `IResearchAssistantService.AskSourcesAsync(...)` so SarAI retains context for follow-up questions without requiring user accounts.
+- **Direct Study, Thesis & Citation Answers (`ResearchAssistantService.cs`)**:
+  - Updated SarAI's companion prompt so questions about citation formats (APA 7th, MLA 9th, Chicago 17th, BibTeX), thesis structure (RRL, methodology, problem statement, defense prep), and study concepts receive direct, clear answers right away instead of forcing search queries first—while continuing to prohibit invented titles, authors, DOIs, or `[1]` citations.
+- **Friendlier Tone & Multi-Layer Scope Enforcement (`PromptSecurityGuard.cs`)**:
+  - Refined SarAI's system prompts and redirect copy into a friendly, encouraging scholarly-tutor voice with a strict zero-emoji rule.
+  - Combined deterministic pre-LLM scope gating (`IsWithinAcademicScope`), `temperature = 0.0`, sanitized history turn checks (`SanitizeHistoryTurn`), and post-LLM output verification (`EnforceOutputScope`).
+
+---
+
+### Previous Version Archives
+
+<details>
+<summary><strong>Version 2.2 Patch Notes</strong></summary>
 
 > [!NOTE]
 > Version 2.2 rebrands the research assistant to **SarAI** with a custom scholarly fox icon, moves the reading scroll progress bar from the top edge to a subtle right-side vertical rail, and eliminates theme-switcher SSR flash on page reload.
@@ -62,7 +81,10 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
   - Bound the active theme switcher button state directly to root `html` theme classes (`data-theme-btn`) so Dark/Sepia/Parchment highlights render accurately on first paint without SSR delay.
   - Updated `favicon.svg`, `favicon.png`, and `favicon.ico` to use transparent backgrounds around the official `ISK` crest.
 
-### Version 2.1 Patch Notes
+</details>
+
+<details>
+<summary><strong>Version 2.1 Patch Notes</strong></summary>
 
 > [!NOTE]
 > Version 2.1 introduces portable JSON backup export/import for saved bookmarks and lecture scratchpad notes, replaces hardcoded starter blurbs with dynamically structured discipline study notes, and adds explicit origin badges distinguishing System Premade notes from Peer-Made student contributions.
@@ -84,16 +106,14 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
   - Wired **Read Note** in-place (`StudyNoteModal`) directly from Search Hub (`/`) and Saved Sources (`/bookmarks`), plus shareable `/community?note=<id>` deep-links and a guarded **Clear All** bookmarks action.
 - **12 Live Academic & Media Providers (`DOAJ`, `EuropePMC`, `ERIC`, `HAL`)**:
   - Added four keyless, peer-reviewed citable providers alongside OpenAlex, arXiv, PubMed, Crossref, Semantic Scholar, ScienceDirect, YouTube, and Student Community.
-- **AISourceAssistant (Source-Grounded AI Desk + 5-Layer Prompt Security)**:
-  - Added the **AISourceAssistant** slide-over drawer accessible directly on the main page (`/`), in search results, and on Saved Sources (`/bookmarks`), featuring a classic two-sided chat layout (assistant on the left, user on the right), XSS-safe Markdown table/bold/code rendering, and copyable answers.
-  - Supports **Source-Grounded Synthesis** (citing retrieved/saved sources with `[N]`) and **Query Helper Mode** (refining broad topics into scholarly search queries before searching), powered by an OpenAI-compatible free-tier model (`openai/gpt-oss-120b` on Groq via `AI__Provider`, `AI__Model`, `AI__Endpoint`, `AI__ApiKey`) with zero app-side rate limiting.
-  - Protected by `PromptSecurityGuard` (input sanitization & injection-pattern blocking, XML untrusted-data sandboxing for both user prompts and external abstracts, strict `system`/`user` role separation, XSS-safe output validation, and server-side key isolation).
+- **SarAI (formerly AISourceAssistant) + Prompt Security**:
+  - Added the slide-over chat drawer accessible directly on the main page (`/`), in search results, and on Saved Sources (`/bookmarks`), featuring a classic two-sided chat layout (assistant on the left, user on the right), XSS-safe Markdown table/bold/code rendering, and copyable answers.
+  - Supports **Source-Grounded Synthesis** (citing retrieved/saved sources with `[N]`) and **Query Helper Mode**, powered by an OpenAI-compatible free-tier model (`openai/gpt-oss-120b` on Groq via `AI__Provider`, `AI__Model`, `AI__Endpoint`, `AI__ApiKey`) with zero app-side rate limiting.
+  - Protected by `PromptSecurityGuard` (input sanitization & injection-pattern blocking, XML untrusted-data sandboxing, strict `system`/`user` role separation, XSS-safe output validation, and server-side key isolation).
 - **Automated Unit Test Suite (`ISourceKO.Tests`)**:
   - Added xUnit tests covering `CitationFormatter`, `StudyNoteGeneratorService`, `BookmarkService`, and `PromptSecurityGuard`.
 
----
-
-### Previous Version Archives
+</details>
 
 <details>
 <summary><strong>Version 2.0.3 Patch Notes</strong></summary>

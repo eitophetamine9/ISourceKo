@@ -1,3 +1,4 @@
+@using System.Text.Json
 @using System.Text.RegularExpressions
 @using ISourceKO.Models
 @using ISourceKO.Services.Interfaces
@@ -27,13 +28,13 @@
                                 SarAI
                             </h3>
                             <span class="text-[11px] font-mono text-oxford-500 border border-oxford-200 bg-bone px-2 py-0.5 rounded">
-                                @(Sources.Count > 0 ? $"{Math.Min(Sources.Count, 10)} sources" : "Query helper")
+                                @(Sources.Count > 0 ? $"{Math.Min(Sources.Count, 10)} sources" : "Study companion")
                             </span>
                         </div>
                         <p class="text-[11px] text-oxford-500 mt-0.5 truncate">
                             @(Sources.Count > 0
-                                ? "Grounded strictly in the sources currently loaded on screen."
-                                : "Refines topics into academic queries across ISourceKO's 12 providers.")
+                                ? "Grounded in your loaded sources, with session memory."
+                                : "Helps directly with studies, thesis & citations, or ISourceKO queries.")
                         </p>
                     </div>
                 </div>
@@ -85,8 +86,8 @@
                             </h4>
                             <p class="text-xs text-oxford-600 leading-relaxed max-w-lg">
                                 @(Sources.Count > 0
-                                    ? "Every answer cites only the retrieved papers or saved notes on screen using [N] references."
-                                    : "Describe your assignment or topic in plain words to get targeted scholarly search queries and matching providers.")
+                                    ? "Every answer stays grounded in your retrieved papers or saved notes on screen using [N] references, and SarAI remembers your conversation during this browser session."
+                                    : "Ask directly about thesis structure, citations (APA, MLA, Chicago, BibTeX), or study topics—or describe what you are researching for tailored ISourceKO queries.")
                             </p>
                         </div>
 
@@ -307,6 +308,7 @@
     private static readonly Regex InlineTokenRegex = new(@"(\*\*[^*]+\*\*|`[^`]+`)", RegexOptions.Compiled);
 
     private readonly List<ChatTurn> thread = new();
+    private bool hasLoadedSession = false;
     private string questionText = string.Empty;
     private string? pendingQuestion;
     private bool isThinking = false;
@@ -322,13 +324,36 @@
 
     private static readonly StarterPrompt[] HelperStarters =
     {
-        new("Refine search keywords", "Convert a broad assignment prompt into scholarly search queries.", "Suggest 4 precise academic search queries for a literature review on sustainable urban transit."),
-        new("Pick the best databases", "Find which of ISourceKO's 12 providers fit your discipline.", "Which ISourceKO academic providers are best for nursing pharmacology and education policy research?"),
-        new("Structure a research question", "Break a broad topic into focused sub-questions.", "Help me break down a broad topic on machine learning in medical imaging into focused research sub-questions.")
+        new("Format an APA 7th citation", "Get a clean citation guide or format a reference directly.", "How do I cite a journal article and a website in APA 7th format?"),
+        new("Structure a thesis chapter", "Organize an RRL, methodology, or statement of the problem.", "How should I structure the Review of Related Literature (RRL) for an undergraduate thesis?"),
+        new("Refine search keywords", "Convert a broad assignment prompt into scholarly search queries.", "Suggest 4 precise academic search queries for a literature review on sustainable urban transit.")
     };
 
     private IEnumerable<StarterPrompt> ActiveStarterPrompts =>
         Sources.Count > 0 ? GroundedStarters : HelperStarters;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!hasLoadedSession)
+        {
+            hasLoadedSession = true;
+            try
+            {
+                var json = await JS.InvokeAsync<string>("isourcekoStorage.getSaraiSessionThread");
+                if (!string.IsNullOrWhiteSpace(json) && json != "[]")
+                {
+                    var restored = JsonSerializer.Deserialize<List<ChatTurn>>(json);
+                    if (restored is { Count: > 0 })
+                    {
+                        thread.Clear();
+                        thread.AddRange(restored.TakeLast(20));
+                        StateHasChanged();
+                    }
+                }
+            }
+            catch { }
+        }
+    }
 
     private async Task RunQuickPrompt(string prompt)
     {
@@ -347,10 +372,25 @@
 
         try
         {
-            var resp = await AssistantService.AskSourcesAsync(currentQuestion, Sources);
+            var history = thread
+                .TakeLast(8)
+                .Select(t => new ChatTurnContext(t.Question, t.Answer))
+                .ToList();
+
+            var resp = await AssistantService.AskSourcesAsync(currentQuestion, Sources, history);
             if (resp.Success)
             {
                 thread.Add(new ChatTurn(currentQuestion, resp.Answer, resp.CitedSourceIndices));
+                if (thread.Count > 20)
+                {
+                    thread.RemoveRange(0, thread.Count - 20);
+                }
+
+                try
+                {
+                    await JS.InvokeVoidAsync("isourcekoStorage.saveSaraiSessionThread", JsonSerializer.Serialize(thread));
+                }
+                catch { }
             }
             else
             {
@@ -365,12 +405,18 @@
         }
     }
 
-    private void ClearThread()
+    private async Task ClearThread()
     {
         thread.Clear();
         pendingQuestion = null;
         errorMessage = null;
         copiedTurnIndex = null;
+
+        try
+        {
+            await JS.InvokeVoidAsync("isourcekoStorage.clearSaraiSessionThread");
+        }
+        catch { }
     }
 
     private static List<RenderedBlock> ParseBlocks(string answer)

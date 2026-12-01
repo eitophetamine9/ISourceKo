@@ -373,6 +373,32 @@ window.isourcekoStorage = (function () {
             } catch {
                 return false;
             }
+        },
+
+        getSaraiSessionThread: function () {
+            try {
+                return sessionStorage.getItem('isourceko_sarai_session_v1') || '[]';
+            } catch {
+                return '[]';
+            }
+        },
+
+        saveSaraiSessionThread: function (json) {
+            try {
+                sessionStorage.setItem('isourceko_sarai_session_v1', json || '[]');
+                return true;
+            } catch {
+                return false;
+            }
+        },
+
+        clearSaraiSessionThread: function () {
+            try {
+                sessionStorage.removeItem('isourceko_sarai_session_v1');
+                return true;
+            } catch {
+                return false;
+            }
         }
     };
 })();

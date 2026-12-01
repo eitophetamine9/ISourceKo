@@ -2,6 +2,8 @@ using ISourceKO.Models;
 
 namespace ISourceKO.Services.Interfaces;
 
+public record ChatTurnContext(string Question, string Answer);
+
 public record ResearchAssistantResponse(
     bool Success,
     string Answer,
@@ -17,5 +19,6 @@ public interface IResearchAssistantService
     Task<ResearchAssistantResponse> AskSourcesAsync(
         string question,
         IReadOnlyList<SourceItem> retrievedSources,
+        IReadOnlyList<ChatTurnContext>? history = null,
         CancellationToken ct = default);
 }

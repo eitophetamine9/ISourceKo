@@ -37,7 +37,7 @@
   </a>
 </p>
 
-**ISourceKO** is a centralized study and research aggregator designed specifically for university and collegiate students. Instead of searching multiple tabs separately, students enter a topic once and receive consolidated, high-yield results across 12 live academic and educational providers—including **OpenAlex**, **arXiv**, **PubMed**, **Crossref**, **DOAJ**, **Europe PMC**, **ERIC**, **HAL Open Archive**, **Semantic Scholar**, **ScienceDirect**, **YouTube Video Lectures**, and **Student Community Notes**—alongside the source-grounded **AISourceAssistant** research desk.
+**ISourceKO** is a centralized study and research aggregator designed specifically for university and collegiate students. Instead of searching multiple tabs separately, students enter a topic once and receive consolidated, high-yield results across 12 live academic and educational providers—including **OpenAlex**, **arXiv**, **PubMed**, **Crossref**, **DOAJ**, **Europe PMC**, **ERIC**, **HAL Open Archive**, **Semantic Scholar**, **ScienceDirect**, **YouTube Video Lectures**, and **Student Community Notes**—alongside the source-grounded **SarAI** research desk.
 
 In addition, ISourceKO features a SQLite-persisted **Peer Exchange Archive** where students deposit handwritten notes, formula cheat sheets, diagrams, or study links with zoomable darkroom inspection, peer discussion comments, and device-guarded upvoting.
 
@@ -47,6 +47,20 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 ---
 
 ## Release Notes & Patch History
+
+### Version 2.2 Patch Notes
+
+> [!NOTE]
+> Version 2.2 rebrands the research assistant to **SarAI** with a custom scholarly fox icon, moves the reading scroll progress bar from the top edge to a subtle right-side vertical rail, and eliminates theme-switcher SSR flash on page reload.
+
+- **SarAI Rebrand & Mascot Icon**:
+  - Renamed `AISourceAssistant` to **SarAI** across the Search Hub (`/`), Saved Sources (`/bookmarks`), slide-over chat drawer (`ResearchAssistantModal.razor`), system prompts (`ResearchAssistantService.cs`), and documentation.
+  - Added a custom transparent-background scholarly fox icon (`wwwroot/images/sarai-icon.png`) to the **SarAI** triggers, drawer header, and assistant message bubbles.
+- **Side-Mounted Reading Scroll Indicator (`App.razor`)**:
+  - Moved `#reading-progress` from the top edge (`top-0 left-0`, which resembled a browser page-loading bar) to a subtle vertical rail along the right edge (`right-1.5 top-20 bottom-6`) styled for Parchment, Sepia, and Dark themes.
+- **Instant Theme Switcher Sync & Transparent Favicons**:
+  - Bound the active theme switcher button state directly to root `html` theme classes (`data-theme-btn`) so Dark/Sepia/Parchment highlights render accurately on first paint without SSR delay.
+  - Updated `favicon.svg`, `favicon.png`, and `favicon.ico` to use transparent backgrounds around the official `ISK` crest.
 
 ### Version 2.1 Patch Notes
 
@@ -239,7 +253,7 @@ ISourceKo/
 │       ├── SourceCard.razor                # Heterogeneous card (Academic dossier + Video theater trigger)
 │       ├── StudentSourceCard.razor         # Peer/System note card with origin badge, reader modal & upvote guard
 │       ├── StudyNoteModal.razor            # Distraction-free reader for full study notes & .md download
-│       ├── ResearchAssistantModal.razor    # AISourceAssistant slide-over chat desk with citation chips
+│       ├── ResearchAssistantModal.razor    # SarAI slide-over chat desk with citation chips
 │       ├── VideoPlayerModal.razor          # Distraction-free YouTube theater modal with lecture scratchpad
 │       ├── CitationModal.razor             # APA 7th / MLA 9th / Chicago 17th / BibTeX generator & .bib export
 │       ├── ImageModal.razor                # Zoomable, pannable & rotatable note darkroom inspector
@@ -277,7 +291,7 @@ ISourceKo/
 │   │   ├── IStudentSubmissionService.cs    # Student notes, upvotes, soft-delete & comments contract
 │   │   ├── IFileStorageService.cs          # Handling uploaded pictures of study notes
 │   │   ├── IBookmarkService.cs             # SQLite-backed study bookmarks & JSON import/export contract
-│   │   └── IResearchAssistantService.cs    # AISourceAssistant synthesis & query-helper contract
+│   │   └── IResearchAssistantService.cs    # SarAI synthesis & query-helper contract
 │   ├── Providers/
 │   │   ├── OpenAlexSourceProvider.cs       # Live OpenAlex open-access scholarly works connector
 │   │   ├── ArXivSourceProvider.cs          # Live arXiv STEM preprints & PDF connector
@@ -355,6 +369,6 @@ On first launch, ISourceKO automatically initializes `isourceko.db` with seeded 
 dotnet test ISourceKO.Tests/ISourceKO.Tests.csproj -c Release
 ```
 
-### 5. Optional Environment Variables (Cloud DB & AISourceAssistant)
+### 5. Optional Environment Variables (Cloud DB & SarAI)
 - `Supabase__Url` and `Supabase__Key` — Enable Supabase PostgreSQL persistence for community notes and comments (falls back to SQLite automatically if unset).
-- `AI__ApiKey`, `AI__Provider`, `AI__Model`, and `AI__Endpoint` — Enable **AISourceAssistant** (defaults to Groq `openai/gpt-oss-120b` via `https://api.groq.com/openai/v1/chat/completions`).
+- `AI__ApiKey`, `AI__Provider`, `AI__Model`, and `AI__Endpoint` — Enable **SarAI** (defaults to Groq `openai/gpt-oss-120b` via `https://api.groq.com/openai/v1/chat/completions`).

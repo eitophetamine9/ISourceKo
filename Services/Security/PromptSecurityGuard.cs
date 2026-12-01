@@ -32,6 +32,81 @@ public static partial class PromptSecurityGuard
     private static readonly Regex DangerousUriRegex = new(@"(javascript|vbscript|data\s*:\s*text/html)\s*:", RegexOptions.IgnoreCase | RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
     private static readonly Regex CitationRefRegex = new(@"\[(\d{1,3})\]", RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
 
+    private static readonly Regex OffTopicPersonalOrCasualRegex = new(
+        @"(\b(does|do|did|will|is|are)\s+[a-z]+\s+(love|like|hate|miss|marry|date|cheat)\b|\blove\s+(me|him|her|them|each\s+other)\b|\b(crush|boyfriend|girlfriend|ex-boyfriend|ex-girlfriend|dating\s+advice|horoscope|zodiac|tarot|fortune\s+telling)\b|\b(tell\s+me\s+a\s+joke|knock\s+knock|roast\s+me|sing\s+a\s+song|write\s+(a\s+)?(poem|fanfic|story|lyrics|rap)|pretend\s+to\s+be|roleplay)\b|\b(what('s|\s+is)\s+the\s+weather|recipe\s+for|who\s+won\s+the\s+(game|match))\b|^(hi|hello|hey|sup|yo|good\s+(morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you)[\s\?\!\.]*$)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(100));
+
+    private static readonly Regex AcademicOrSiteIntentRegex = new(
+        @"\b(stud(y|ies|ying)|research|paper|papers|journal|article|articles|thesis|dissertation|literature|cit(e|ation|ations)|doi|abstract|methodolog(y|ies)|experiment|clinical|trial|theor(y|ies)|lecture|video|videos|note|notes|isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|bookmark|bookmarks|query|queries|search|source|sources|academic|scholarly|university|college|course|assignment|exam|summarize|compare|findings|evidence)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(100));
+
+    private static readonly Regex ValidRedirectOrAcademicOutputRegex = new(
+        @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|citation|citations|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(100));
+
+    public static string GetOffTopicRedirectMessage(bool hasSources)
+        => hasSources
+            ? "I'm SarAI, ISourceKO's academic research assistant, so I can only answer questions about the loaded studies, lecture videos, study notes, or how to use ISourceKO.\n\nTry asking me to summarize the findings, compare methodologies, or check citations from the sources on screen."
+            : "I'm SarAI, ISourceKO's academic research assistant, so I can only help with scholarly studies, research topics, educational lecture videos, study notes, and ISourceKO features.\n\nShare a subject, assignment prompt, or research question you're working on and I'll build targeted queries across OpenAlex, arXiv, PubMed, Semantic Scholar, and more.";
+
+    /// <summary>
+    /// Layer 1b: Pre-LLM deterministic scope gate that blocks personal, gossip, or casual off-topic prompts
+    /// when they carry no academic, video/study, or ISourceKO website intent.
+    /// </summary>
+    public static bool IsWithinAcademicScope(string question, bool hasSources)
+    {
+        if (string.IsNullOrWhiteSpace(question))
+        {
+            return false;
+        }
+
+        try
+        {
+            var hasAcademicIntent = AcademicOrSiteIntentRegex.IsMatch(question)
+                || (hasSources && CitationRefRegex.IsMatch(question));
+
+            if (OffTopicPersonalOrCasualRegex.IsMatch(question) && !hasAcademicIntent)
+            {
+                return false;
+            }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Layer 4b: Post-LLM deterministic scope verification. If the model slips and produces an off-topic answer
+    /// with no academic/ISourceKO grounding or refusal/redirect, replace it with the standard redirect message.
+    /// </summary>
+    public static string EnforceOutputScope(string sanitizedOutput, bool hasSources)
+    {
+        if (string.IsNullOrWhiteSpace(sanitizedOutput))
+        {
+            return GetOffTopicRedirectMessage(hasSources);
+        }
+
+        try
+        {
+            if (!ValidRedirectOrAcademicOutputRegex.IsMatch(sanitizedOutput))
+            {
+                return GetOffTopicRedirectMessage(hasSources);
+            }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return GetOffTopicRedirectMessage(hasSources);
+        }
+
+        return sanitizedOutput;
+    }
+
     /// <summary>
     /// Layer 1: Validates and sanitizes the user's question before it enters the LLM prompt.
     /// </summary>

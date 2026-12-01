@@ -104,6 +104,16 @@ public class ResearchAssistantService : IResearchAssistantService
         // Layer 2: Sandbox external abstracts & user question in isolated XML delimiters
         var boundedSources = (retrievedSources ?? Array.Empty<SourceItem>()).Take(10).ToList();
         var hasSources = boundedSources.Count > 0;
+
+        // Layer 1b: Deterministic pre-LLM scope gate (steers off-topic prompts back before calling the model)
+        if (!PromptSecurityGuard.IsWithinAcademicScope(guard.SanitizedText, hasSources))
+        {
+            return new ResearchAssistantResponse(
+                true,
+                PromptSecurityGuard.GetOffTopicRedirectMessage(hasSources),
+                new List<int>());
+        }
+
         var systemInstruction = hasSources ? HardenedSystemInstruction : QueryHelperSystemInstruction;
 
         var userPayload = hasSources
@@ -116,14 +126,14 @@ public class ResearchAssistantService : IResearchAssistantService
               {guard.SanitizedText}
               </user_question>
 
-              Answer the <user_question> strictly from <sources_context> and cite with [id] markers.
+              First verify <user_question> is about <sources_context> or ISourceKO. If it is off-topic, politely decline and steer back to the loaded sources. Otherwise, answer strictly from <sources_context> with [id] markers.
               """
             : $"""
               <user_question>
               {guard.SanitizedText}
               </user_question>
 
-              Suggest precise academic search keywords and the best ISourceKO providers for this topic. Do not invent citations.
+              First verify <user_question> is a genuine academic study, research topic, lecture video subject, or ISourceKO website question. If it is personal, gossip, casual chitchat, or off-topic, do NOT answer it—politely decline and steer back to academic research on ISourceKO. Otherwise, suggest precise academic search keywords and the best ISourceKO providers without inventing citations.
               """;
 
         try
@@ -132,11 +142,11 @@ public class ResearchAssistantService : IResearchAssistantService
             using var req = new HttpRequestMessage(HttpMethod.Post, _endpoint);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
 
-            // Layer 3: Strict system/user role separation
+            // Layer 3: Strict system/user role separation with deterministic temperature
             var body = new
             {
                 model = ModelName,
-                temperature = 0.2,
+                temperature = 0.0,
                 max_tokens = 2048,
                 messages = new[]
                 {
@@ -174,8 +184,9 @@ public class ResearchAssistantService : IResearchAssistantService
                 .GetProperty("content")
                 .GetString();
 
-            // Layer 4: XSS-safe output sanitization & citation validation
+            // Layer 4: XSS-safe output sanitization, citation validation & post-LLM scope enforcement
             var (safeText, citedIndices) = PromptSecurityGuard.SanitizeModelOutput(rawAnswer, boundedSources.Count);
+            safeText = PromptSecurityGuard.EnforceOutputScope(safeText, hasSources);
             return new ResearchAssistantResponse(true, safeText, citedIndices);
         }
         catch (Exception ex)

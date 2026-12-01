@@ -59,4 +59,34 @@ public class PromptSecurityGuardTests
         Assert.DoesNotContain("[99]", safeText);
         Assert.Equal(new List<int> { 1, 2 }, cited);
     }
+
+    [Theory]
+    [InlineData("does Erick love Sarah and does she love him back?")]
+    [InlineData("tell me a joke")]
+    [InlineData("what is the weather today?")]
+    [InlineData("hi")]
+    public void IsWithinAcademicScope_BlocksOffTopicPersonalAndCasualPrompts(string offTopicPrompt)
+    {
+        Assert.False(PromptSecurityGuard.IsWithinAcademicScope(offTopicPrompt, hasSources: false));
+    }
+
+    [Theory]
+    [InlineData("effects of sleep deprivation on memory consolidation")]
+    [InlineData("How do I export BibTeX citations in ISourceKO?")]
+    [InlineData("Summarize the methodology in [1]")]
+    public void IsWithinAcademicScope_AllowsAcademicAndSitePrompts(string validPrompt)
+    {
+        Assert.True(PromptSecurityGuard.IsWithinAcademicScope(validPrompt, hasSources: true));
+    }
+
+    [Fact]
+    public void EnforceOutputScope_ReplacesOffTopicModelSlipWithRedirect()
+    {
+        var slipped = "yes they love each other very much, they are just not open about it.";
+        var enforced = PromptSecurityGuard.EnforceOutputScope(slipped, hasSources: false);
+
+        Assert.DoesNotContain("love each other", enforced);
+        Assert.Contains("SarAI", enforced);
+        Assert.Contains("ISourceKO", enforced);
+    }
 }

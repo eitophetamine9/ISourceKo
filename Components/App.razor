@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="css/tailwind.min.css?v=2.3" />
+    <link rel="stylesheet" href="css/tailwind.min.css?v=2.4" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2.2" />
     <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=2.2" />
     <link rel="shortcut icon" href="favicon.ico?v=2.2" />
@@ -45,8 +45,8 @@
 </head>
 
 <body class="font-sans antialiased min-h-screen selection:bg-flame/15 selection:text-oxford-950 overflow-x-hidden transition-colors duration-200">
-    <!-- Dynamic Reading Scroll Progress Rail (Right Side) -->
-    <div class="reading-progress-rail fixed right-1.5 top-20 bottom-6 w-[3px] rounded-full bg-oxford-200/50 z-40 pointer-events-none hidden sm:block overflow-hidden" aria-hidden="true">
+    <!-- Dynamic Reading Scroll Progress Rail (Right Side, Transparent Track) -->
+    <div class="reading-progress-rail fixed right-1 top-20 bottom-6 w-[3px] rounded-full bg-transparent z-40 pointer-events-none hidden sm:block overflow-hidden" aria-hidden="true">
         <div id="reading-progress" class="w-full rounded-full bg-gradient-to-b from-flame via-amber-500 to-academic transition-all duration-75" style="height: 0%"></div>
     </div>
 

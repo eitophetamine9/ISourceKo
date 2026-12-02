@@ -98,7 +98,7 @@ public class StudentSubmissionModel : BaseModel
 }
 
 /// <summary>
-/// Compatibility model used if the remote Supabase table has not yet had v2.1 columns applied.
+/// Compatibility model used if the remote Supabase table has not yet had v1.1 columns applied.
 /// </summary>
 [Table("student_submissions")]
 public class StudentSubmissionLegacyModel : BaseModel

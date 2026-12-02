@@ -60,7 +60,7 @@ public static class DatabaseInitializer
             logger.LogInformation("Seeded {Count} high-yield student notes across 37 disciplines into SQLite.", missingSubmissions.Count);
         }
 
-        // Upgrade pre-v2.1 starter rows in SQLite with generated NoteContent and IsSystemGenerated flag
+        // Upgrade pre-v1.1 starter rows in SQLite with generated NoteContent and IsSystemGenerated flag
         var starterLookup = starterSubmissions.ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
         bool upgradedExisting = false;
         foreach (var existing in existingSubmissions)

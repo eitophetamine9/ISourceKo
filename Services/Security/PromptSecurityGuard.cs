@@ -35,22 +35,22 @@ public static partial class PromptSecurityGuard
     private static readonly Regex OffTopicPersonalOrCasualRegex = new(
         @"(\b(does|do|did|will|is|are)\s+[a-z]+\s+(love|like|hate|miss|marry|date|cheat)\b|\blove\s+(me|him|her|them|each\s+other)\b|\b(crush|boyfriend|girlfriend|ex-boyfriend|ex-girlfriend|dating\s+advice|horoscope|zodiac|tarot|fortune\s+telling)\b|\b(tell\s+me\s+a\s+joke|knock\s+knock|roast\s+me|sing\s+a\s+song|write\s+(a\s+)?(poem|fanfic|story|lyrics|rap)|pretend\s+to\s+be|roleplay)\b|\b(what('s|\s+is)\s+the\s+weather|recipe\s+for|who\s+won\s+the\s+(game|match))\b|^(hi|hello|hey|sup|yo|good\s+(morning|afternoon|evening)|how\s+are\s+you|who\s+are\s+you)[\s\?\!\.]*$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(100));
+        TimeSpan.FromSeconds(1));
 
     private static readonly Regex AcademicOrSiteIntentRegex = new(
         @"\b(stud(y|ies|ying)|research|paper|papers|journal|article|articles|thesis|capstone|dissertation|literature|rrl|chapter|methodology|hypothesis|cit(e|ing|ation|ations)|apa|mla|chicago|bibtex|ieee|harvard|doi|abstract|methodolog(y|ies)|experiment|clinical|trial|theor(y|ies)|framework|anova|regression|correlation|survey|questionnaire|variable|variables|qualitative|quantitative|mixed\s+methods|sampling|sample\s+size|plagiarism|paraphras(e|ing)|defense|bibliography|reference|references|in-text|outline|lecture|video|videos|note|notes|isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|bookmark|bookmarks|query|queries|search|source|sources|academic|scholarly|university|college|course|coursework|assignment|exam|summarize|compare|explain|findings|evidence)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(100));
+        TimeSpan.FromSeconds(1));
 
     private static readonly Regex ValidRedirectOrAcademicOutputRegex = new(
         @"\b(isourceko|openalex|arxiv|pubmed|crossref|doaj|europe\s*pmc|eric|hal|semantic\s+scholar|sciencedirect|youtube|peer\s+notes|academic|scholarly|research|stud(y|ies)|thesis|capstone|citation|citations|cite|apa|mla|chicago|bibtex|methodology|chapter|outline|framework|paper|papers|lecture|video|videos|note|notes|query|queries|search|source|sources|provider|providers|companion|first\s+question|previous\s+question|just\s+asked|earlier\s+question|you\s+asked|conversation|we\s+discussed|i\s+can\s+only|cannot\s+help\s+with|can't\s+help\s+with|outside\s+(my|the)\s+scope|off-topic|not\s+covered)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(100));
+        TimeSpan.FromSeconds(1));
 
     private static readonly Regex ConversationMetaIntentRegex = new(
         @"\b((first|previous|last|earlier|initial|original)\s+(question|query|prompt|message|topic|answer|reply|response)|what\s+(did|have|was)\s+(i|we|you)\s+(just\s+|first\s+)?(ask|asked|say|said|discuss|discussed|talk|talked)|(remember|recall|summarize)\s+(our|this|the|my)\s+(conversation|chat|session|questions?|messages?))\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(100));
+        TimeSpan.FromSeconds(1));
 
     public static string GetOffTopicRedirectMessage(bool hasSources)
         => hasSources

@@ -23,7 +23,7 @@ public enum AcademicField
     HistoryAndPhilosophy = 18,
     LiteratureAndLanguages = 19,
     EnvironmentalScience = 20,
-    // Expanded Disciplines for v2.0.2
+    // Expanded Disciplines for v1.0.2
     DataScienceAndAI = 21,
     Cybersecurity = 22,
     CivilAndEnvironmentalEngineering = 23,

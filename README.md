@@ -48,10 +48,10 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 
 ## Release Notes & Patch History
 
-### Version 2.2.1 Patch Notes
+### Version 1.3 Patch Notes
 
 > [!NOTE]
-> Version 2.2.1 adds account-free browser session memory to **SarAI**, enables direct answers for study, thesis, and citation questions without requiring a search query first, and refines SarAI's voice into a warm, approachable, emoji-free scholarly companion backed by deterministic multi-layer scope enforcement.
+> Version 1.3 adds account-free browser session memory to **SarAI**, enables direct answers for study, thesis, and citation questions without requiring a search query first, and refines SarAI's voice into a warm, approachable, emoji-free scholarly companion backed by deterministic multi-layer scope enforcement.
 
 - **Account-Free Session Conversation Memory (`storage.js` + `ResearchAssistantModal.razor`)**:
   - Persists SarAI's conversation thread (up to the last 20 turns) in browser `sessionStorage` (`isourceko_sarai_session_v1`) so chat history survives page navigation and refreshes within the current browser session and clears automatically when the tab closes or when **Clear** is clicked.
@@ -67,10 +67,10 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 ### Previous Version Archives
 
 <details>
-<summary><strong>Version 2.2 Patch Notes</strong></summary>
+<summary><strong>Version 1.2 Patch Notes</strong></summary>
 
 > [!NOTE]
-> Version 2.2 rebrands the research assistant to **SarAI** with a custom scholarly fox icon, moves the reading scroll progress bar from the top edge to a subtle right-side vertical rail, and eliminates theme-switcher SSR flash on page reload.
+> Version 1.2 rebrands the research assistant to **SarAI** with a custom scholarly fox icon, moves the reading scroll progress bar from the top edge to a subtle right-side vertical rail, and eliminates theme-switcher SSR flash on page reload.
 
 - **SarAI Rebrand & Mascot Icon**:
   - Renamed `AISourceAssistant` to **SarAI** across the Search Hub (`/`), Saved Sources (`/bookmarks`), slide-over chat drawer (`ResearchAssistantModal.razor`), system prompts (`ResearchAssistantService.cs`), and documentation.
@@ -84,10 +84,10 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 </details>
 
 <details>
-<summary><strong>Version 2.1 Patch Notes</strong></summary>
+<summary><strong>Version 1.1 Patch Notes</strong></summary>
 
 > [!NOTE]
-> Version 2.1 introduces portable JSON backup export/import for saved bookmarks and lecture scratchpad notes, replaces hardcoded starter blurbs with dynamically structured discipline study notes, and adds explicit origin badges distinguishing System Premade notes from Peer-Made student contributions.
+> Version 1.1 introduces portable JSON backup export/import for saved bookmarks and lecture scratchpad notes, replaces hardcoded starter blurbs with dynamically structured discipline study notes, and adds explicit origin badges distinguishing System Premade notes from Peer-Made student contributions.
 
 - **Portable JSON Syllabus Backup & Sharing (`/bookmarks`)**:
   - Added **Export JSON** (`isourceko-syllabus-YYYY-MM-DD.json`) to bundle saved sources (`SourceItem`) together with all browser-saved YouTube lecture scratchpad notes (`VideoNotes`) into a single portable file.
@@ -116,7 +116,7 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 </details>
 
 <details>
-<summary><strong>Version 2.0.3 Patch Notes</strong></summary>
+<summary><strong>Version 1.0.3 Patch Notes</strong></summary>
 
 - **Supabase Cloud Database Integration**:
   - Connected the Student Exchange archive to a high-availability PostgreSQL database on Supabase.
@@ -136,7 +136,7 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 </details>
 
 <details>
-<summary><strong>Version 2.0.2 Patch Notes</strong></summary>
+<summary><strong>Version 1.0.2 Patch Notes</strong></summary>
 
 - **Multi-Source Expansion**: Integrated three major, live academic providers alongside OpenAlex, Semantic Scholar, ScienceDirect, and YouTube:
   - **arXiv API**: High-yield STEM, Math, Physics, and CS preprints with guaranteed open-access full-text PDFs.
@@ -162,7 +162,7 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 </details>
 
 <details>
-<summary><strong>Version 2.0.1 Patch Notes</strong></summary>
+<summary><strong>Version 1.0.1 Patch Notes</strong></summary>
 
 - **Search Scaling & Pagination**: Scaled provider retrieval quotas across OpenAlex, Semantic Scholar, YouTube, and ScienceDirect with on-demand "Load More Sources" pagination.
 - **In-App PDF Reader**: Embedded modal reader for open-access papers (`open_access.oa_url`, Semantic Scholar OA PDFs) with 1-click download and citation generation.
@@ -174,7 +174,7 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 </details>
 
 <details>
-<summary><strong>Version 2.0.0 Patch Notes</strong></summary>
+<summary><strong>Version 1.0.0 Patch Notes</strong></summary>
 
 - **Live Open-Access Academic Search**: Integrated live OpenAlex (250M+ works, DOIs, open-access PDFs, reconstructed abstracts), Semantic Scholar, YouTube Learning, and ScienceDirect with resilient fallback.
 - **SQLite + Entity Framework Core 10 Persistence**: Persistent student submissions, peer discussion comments, and per-browser isolated study syllabus bookmarks.
@@ -193,7 +193,7 @@ In ISourceKO, peer-submitted study guides, formula sheets, and reaction diagrams
 
 ---
 
-## Core Capabilities (v2.1)
+## Core Capabilities (v1.3)
 
 - **Portable JSON Save Files (Export & Import)**:
   - One-click export of saved bookmarks and YouTube lecture scratchpad notes into a portable `.json` archive that prevents browser cache data loss and simplifies sharing study packs with classmates.

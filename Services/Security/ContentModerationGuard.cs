@@ -86,6 +86,89 @@ public static partial class ContentModerationGuard
         return ModerationResult.Allowed();
     }
 
+    private static readonly Regex ExcessiveCharacterRunRegex = new(@"(.)\1{9,}", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
+
+    public static bool IsSpamOrRepetition(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        var trimmed = text.Trim();
+        if (ExcessiveCharacterRunRegex.IsMatch(trimmed))
+        {
+            return true;
+        }
+
+        var words = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length >= 8)
+        {
+            var uniqueCount = words.Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            if (uniqueCount <= 2)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static ModerationResult ValidateComment(string? author, string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return ModerationResult.Blocked("Please enter a comment before posting.", new[] { "empty_comment" });
+        }
+
+        if (IsSpamOrRepetition(text))
+        {
+            return ModerationResult.Blocked("Your comment looks like repetitive spam. Please share a constructive study note or question.", new[] { "spam" });
+        }
+
+        var authorCheck = ValidateTextContent(author, "name");
+        if (!authorCheck.IsAllowed) return authorCheck;
+
+        var textCheck = ValidateTextContent(text, "comment");
+        if (!textCheck.IsAllowed) return textCheck;
+
+        return ModerationResult.Allowed();
+    }
+
+    public static ModerationResult ValidateSubmission(StudentSubmission submission)
+    {
+        var fields = new (string? Value, string Label)[]
+        {
+            (submission.Title, "title"),
+            (submission.Description, "description"),
+            (submission.NoteContent, "study note content"),
+            (submission.StudentName, "contributor name"),
+            (submission.SchoolOrProgram, "school or program")
+        };
+
+        foreach (var (value, label) in fields)
+        {
+            if (IsSpamOrRepetition(value))
+            {
+                return ModerationResult.Blocked($"Your {label} looks like repetitive spam. Please provide clear study material.", new[] { "spam" });
+            }
+
+            var check = ValidateTextContent(value, label);
+            if (!check.IsAllowed) return check;
+        }
+
+        if (submission.Tags is { Count: > 0 })
+        {
+            var tagCheck = ValidateTextContent(string.Join(", ", submission.Tags), "tags");
+            if (!tagCheck.IsAllowed) return tagCheck;
+        }
+
+        var urlCheck = ValidateExternalUrl(submission.SourceUrl);
+        if (!urlCheck.IsAllowed) return urlCheck;
+
+        return ModerationResult.Allowed();
+    }
+
     /// <summary>
     /// Strips control/zero-width characters and normalizes common leetspeak obfuscations
     /// for reliable moderation matching.

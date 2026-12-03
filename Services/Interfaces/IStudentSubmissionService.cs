@@ -16,5 +16,6 @@ public interface IStudentSubmissionService
     Task<int> UpvoteAsync(string id);
     Task<int> RemoveUpvoteAsync(string id);
     Task<bool> AddCommentAsync(string submissionId, string author, string text);
+    Task<(bool Reported, int ReportCount, bool AutoHidden)> ReportSubmissionAsync(string id, string clientId, string? reason = null);
     Task<bool> SoftDeleteSubmissionAsync(string id);
 }

@@ -174,6 +174,25 @@ public class StudentSubmissionService : IStudentSubmissionService
         return true;
     }
 
+    public const int AutoHideReportThreshold = 3;
+
+    public async Task<(bool Reported, int ReportCount, bool AutoHidden)> ReportSubmissionAsync(string id, string clientId, string? reason = null)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.StudentSubmissions.FindAsync(id);
+        if (entity == null) return (false, 0, false);
+
+        entity.ReportCount++;
+        var autoHidden = entity.ReportCount >= AutoHideReportThreshold;
+        if (autoHidden)
+        {
+            db.StudentSubmissions.Remove(entity);
+        }
+
+        await db.SaveChangesAsync();
+        return (true, entity.ReportCount, autoHidden);
+    }
+
     public async Task<bool> SoftDeleteSubmissionAsync(string id)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
@@ -212,6 +231,7 @@ public class StudentSubmissionService : IStudentSubmissionService
             SchoolOrProgram = entity.SchoolOrProgram,
             SubmittedAt = entity.SubmittedAt,
             Upvotes = entity.Upvotes,
+            ReportCount = entity.ReportCount,
             Tags = tags,
             Comments = entity.Comments
                 .OrderByDescending(c => c.CreatedAt)

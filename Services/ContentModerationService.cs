@@ -31,6 +31,13 @@ public class ContentModerationService : IContentModerationService
         Block hate speech, slurs, harassment, sexually explicit/NSFW content, self-harm promotion, doxxing, or blatant non-academic spam.
         """;
 
+    private const string ImageModerationSystemPrompt = """
+        You are ISourceKO's academic image moderator for student study notes.
+        Reply ONLY with compact JSON: {"allowed":true|false,"category":"clean|explicit|gore|hate_symbol|harassment|off_topic","reason":"short student-friendly explanation"}.
+        Allow handwritten notes, textbook pages, slides, chalkboard/whiteboard equations, diagrams, lab photos, and code screenshots.
+        Block sexually explicit/NSFW imagery, nudity, graphic violence/gore, hate symbols, or harassing imagery.
+        """;
+
     public ContentModerationService(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
@@ -98,8 +105,70 @@ public class ContentModerationService : IContentModerationService
         return await ClassifyTextWithAiAsync(payload, ct);
     }
 
-    public Task<ModerationResult> ModerateImageAsync(byte[] imageBytes, string contentType, string fileName, CancellationToken ct = default)
-        => Task.FromResult(ModerationResult.Allowed(usedAiLayer: false));
+    public async Task<ModerationResult> ModerateImageAsync(byte[] imageBytes, string contentType, string fileName, CancellationToken ct = default)
+    {
+        var nameCheck = ContentModerationGuard.ValidateTextContent(Path.GetFileNameWithoutExtension(fileName), "image filename");
+        if (!nameCheck.IsAllowed)
+        {
+            return nameCheck;
+        }
+
+        if (!IsAiModerationConfigured || imageBytes == null || imageBytes.Length == 0 || imageBytes.Length > 3_500_000)
+        {
+            return ModerationResult.Allowed(usedAiLayer: false);
+        }
+
+        var normalizedType = string.IsNullOrWhiteSpace(contentType) ? "image/png" : contentType.Trim().ToLowerInvariant();
+        if (!normalizedType.StartsWith("image/", StringComparison.Ordinal) || normalizedType.Contains("svg", StringComparison.Ordinal))
+        {
+            return ModerationResult.Allowed(usedAiLayer: false);
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("ContentModeration");
+            using var req = new HttpRequestMessage(HttpMethod.Post, _endpoint);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+
+            var dataUri = $"data:{normalizedType};base64,{Convert.ToBase64String(imageBytes)}";
+            var body = new
+            {
+                model = _visionModel,
+                temperature = 0.0,
+                max_tokens = 180,
+                messages = new object[]
+                {
+                    new { role = "system", content = ImageModerationSystemPrompt },
+                    new
+                    {
+                        role = "user",
+                        content = new object[]
+                        {
+                            new { type = "text", text = "Classify whether this uploaded study image is safe for an academic archive." },
+                            new { type = "image_url", image_url = new { url = dataUri } }
+                        }
+                    }
+                }
+            };
+
+            req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+            using var resp = await client.SendAsync(req, ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("AI image moderation returned {StatusCode}; skipping vision check.", resp.StatusCode);
+                return ModerationResult.Allowed(usedAiLayer: false);
+            }
+
+            using var doc = await JsonDocument.ParseAsync(await resp.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+            var content = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+            return ParseModerationJson(content);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "AI image moderation failed; skipping vision check.");
+            return ModerationResult.Allowed(usedAiLayer: false);
+        }
+    }
 
     private async Task<ModerationResult> ClassifyTextWithAiAsync(string rawPayload, CancellationToken ct)
     {

@@ -18,14 +18,18 @@ create table if not exists public.student_submissions (
     student_name text not null default 'Anonymous Student',
     school_or_program text,
     upvotes int not null default 0 check (upvotes >= 0),
+    report_count int not null default 0 check (report_count >= 0),
     tags text[] not null default '{}',
     deleted_at timestamptz,                              -- Soft Delete storage pattern (Part IV / VI)
     created_at timestamptz not null default now()
 );
 
--- v2.1 Idempotent Column Migration (for existing Supabase deployments)
+-- v1.1 Idempotent Column Migration (for existing Supabase deployments)
 alter table public.student_submissions add column if not exists note_content text;
 alter table public.student_submissions add column if not exists is_system_generated boolean not null default false;
+
+-- v1.3.1 Community Moderation Migration
+alter table public.student_submissions add column if not exists report_count int not null default 0;
 
 -- Fast Habit 1: Disciplinary and active-status filtering indexes
 create index if not exists idx_student_submissions_field on public.student_submissions (field);
@@ -100,6 +104,29 @@ drop policy if exists "comments_insert" on public.student_comments;
 create policy "comments_read" on public.student_comments
     for select to anon using (true);
 create policy "comments_insert" on public.student_comments
+    for insert to anon with check (true);
+
+
+-- 2c. Community Submission Reports Table (v1.3.1)
+create table if not exists public.student_reports (
+    id bigint generated always as identity primary key,
+    submission_id bigint not null references public.student_submissions(id) on delete cascade,
+    client_id text not null,
+    reason text,
+    created_at timestamptz not null default now(),
+    unique (submission_id, client_id)
+);
+
+create index if not exists idx_student_reports_submission_id on public.student_reports (submission_id);
+
+grant select, insert on public.student_reports to anon;
+alter table public.student_reports enable row level security;
+
+drop policy if exists "reports_read" on public.student_reports;
+drop policy if exists "reports_insert" on public.student_reports;
+create policy "reports_read" on public.student_reports
+    for select to anon using (true);
+create policy "reports_insert" on public.student_reports
     for insert to anon with check (true);
 
 

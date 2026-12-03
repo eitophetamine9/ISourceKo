@@ -44,6 +44,9 @@ public class StudentSubmissionModel : BaseModel
     [Column("upvotes")]
     public int Upvotes { get; set; } = 0;
 
+    [Column("report_count")]
+    public int ReportCount { get; set; } = 0;
+
     [Column("tags")]
     public List<string> Tags { get; set; } = new();
 
@@ -69,6 +72,7 @@ public class StudentSubmissionModel : BaseModel
             StudentName = StudentName,
             SchoolOrProgram = SchoolOrProgram,
             Upvotes = Upvotes,
+            ReportCount = ReportCount,
             Tags = Tags ?? new List<string>(),
             SubmittedAt = CreatedAt
         };
@@ -91,6 +95,7 @@ public class StudentSubmissionModel : BaseModel
             StudentName = s.StudentName,
             SchoolOrProgram = s.SchoolOrProgram,
             Upvotes = s.Upvotes,
+            ReportCount = s.ReportCount,
             Tags = s.Tags ?? new List<string>(),
             CreatedAt = s.SubmittedAt
         };

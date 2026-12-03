@@ -3,6 +3,7 @@ using ISourceKO.Models;
 using ISourceKO.Models.Enums;
 using ISourceKO.Models.Supabase;
 using ISourceKO.Services.Interfaces;
+using ISourceKO.Services.Security;
 using Microsoft.EntityFrameworkCore;
 using static Supabase.Postgrest.Constants;
 
@@ -143,6 +144,15 @@ public class SupabaseSubmissionService : IStudentSubmissionService
 
     public async Task<StudentSubmission> AddSubmissionAsync(StudentSubmission submission)
     {
+        if (!submission.IsSystemGenerated)
+        {
+            var check = ContentModerationGuard.ValidateSubmission(submission);
+            if (!check.IsAllowed)
+            {
+                throw new InvalidOperationException(check.Reason ?? "Submission blocked by moderation policy.");
+            }
+        }
+
         submission.SubmittedAt = DateTime.UtcNow;
 
         if (_supabaseClient != null)
@@ -344,6 +354,9 @@ public class SupabaseSubmissionService : IStudentSubmissionService
 
         var cleanAuthor = string.IsNullOrWhiteSpace(author) ? "Fellow Student" : author.Trim();
         var cleanText = text.Trim();
+
+        var commentCheck = ContentModerationGuard.ValidateComment(cleanAuthor, cleanText);
+        if (!commentCheck.IsAllowed) return false;
 
         if (_supabaseClient != null && long.TryParse(submissionId, out var numericId))
         {

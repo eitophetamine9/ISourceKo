@@ -4,6 +4,7 @@ using ISourceKO.Data.Entities;
 using ISourceKO.Models;
 using ISourceKO.Models.Enums;
 using ISourceKO.Services.Interfaces;
+using ISourceKO.Services.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace ISourceKO.Services;
@@ -79,6 +80,15 @@ public class StudentSubmissionService : IStudentSubmissionService
 
     public async Task<StudentSubmission> AddSubmissionAsync(StudentSubmission submission)
     {
+        if (!submission.IsSystemGenerated)
+        {
+            var check = ContentModerationGuard.ValidateSubmission(submission);
+            if (!check.IsAllowed)
+            {
+                throw new InvalidOperationException(check.Reason ?? "Submission blocked by moderation policy.");
+            }
+        }
+
         await using var db = await _dbFactory.CreateDbContextAsync();
 
         if (string.IsNullOrWhiteSpace(submission.Id))
@@ -141,6 +151,9 @@ public class StudentSubmissionService : IStudentSubmissionService
     public async Task<bool> AddCommentAsync(string submissionId, string author, string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
+
+        var commentCheck = ContentModerationGuard.ValidateComment(author, text);
+        if (!commentCheck.IsAllowed) return false;
 
         await using var db = await _dbFactory.CreateDbContextAsync();
 

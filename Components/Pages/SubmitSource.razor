@@ -287,7 +287,22 @@
             if (selectedFile != null)
             {
                 using var stream = selectedFile.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024);
-                var path = await StorageService.SaveImageAsync(stream, selectedFile.Name);
+                using var buffer = new MemoryStream();
+                await stream.CopyToAsync(buffer);
+
+                var imageCheck = await ModerationService.ModerateImageAsync(
+                    buffer.ToArray(),
+                    selectedFile.ContentType,
+                    selectedFile.Name);
+
+                if (!imageCheck.IsAllowed)
+                {
+                    errorMessage = imageCheck.Reason ?? "The uploaded image was flagged as inappropriate for the study archive.";
+                    return;
+                }
+
+                buffer.Position = 0;
+                var path = await StorageService.SaveImageAsync(buffer, selectedFile.Name);
                 model.ImagePath = path;
             }
 

@@ -1,6 +1,8 @@
 @using ISourceKO.Models
 @using ISourceKO.Models.Enums
+@using ISourceKO.Services.Interfaces
 @inject IStudentSubmissionService SubmissionService
+@inject IContentModerationService ModerationService
 @inject IJSRuntime JS
 
 <article class="card-lift bg-white rounded-lg border border-oxford-200/90 shadow-subtle flex flex-col justify-between overflow-hidden group relative">
@@ -225,6 +227,12 @@
                             </button>
                         </div>
                     </div>
+                    @if (!string.IsNullOrEmpty(commentErrorMessage))
+                    {
+                        <p class="text-[11px] font-medium text-red-600 bg-red-50 border border-red-200 rounded px-2.5 py-1.5">
+                            @commentErrorMessage
+                        </p>
+                    }
                 </form>
             </div>
         }
@@ -243,6 +251,7 @@
     private bool showComments = false;
     private string newCommentAuthor = string.Empty;
     private string newCommentText = string.Empty;
+    private string? commentErrorMessage;
     private bool isPostingComment = false;
     private string? checkedSubmissionId;
 
@@ -297,11 +306,20 @@
     {
         if (isPostingComment || string.IsNullOrWhiteSpace(newCommentText)) return;
         isPostingComment = true;
+        commentErrorMessage = null;
 
         try
         {
             var author = string.IsNullOrWhiteSpace(newCommentAuthor) ? "Fellow Student" : newCommentAuthor.Trim();
             var content = newCommentText.Trim();
+
+            var moderation = await ModerationService.ModerateCommentAsync(author, content);
+            if (!moderation.IsAllowed)
+            {
+                commentErrorMessage = moderation.Reason ?? "Please keep comments constructive and appropriate for the study archive.";
+                return;
+            }
+
             var saved = await SubmissionService.AddCommentAsync(Submission.Id, author, content);
             if (saved)
             {
@@ -312,6 +330,10 @@
                     CreatedAt = DateTime.UtcNow
                 });
                 newCommentText = string.Empty;
+            }
+            else
+            {
+                commentErrorMessage = "Could not post comment right now. Please try again.";
             }
         }
         finally

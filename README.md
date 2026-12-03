@@ -48,23 +48,40 @@ Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/e
 
 ## Release Notes & Patch History
 
-### Version 1.3 Patch Notes
+### Version 1.3.1 Patch Notes
+
+> [!NOTE]
+> Version 1.3.1 introduces multi-layer content moderation for Peer Notes & Links (text, external URLs, uploaded images, and peer comments), adds device-guarded community reporting with automatic soft-delete hiding, brings **SarAI** into `/community` and `StudyNoteModal`, and renames **Search Hub** to **Research Discovery**.
+
+- **Multi-Layer Peer Content Moderation (`ContentModerationGuard` + `ContentModerationService`)**:
+  - Added deterministic scanning with zero-width/control character stripping, leetspeak normalization, severe profanity/harassment/explicit-content detection, spam/repetition filtering, and `ExternalUrl` scheme/domain validation across both UI forms (`/submit`, peer comments) and server repositories (`StudentSubmissionService`, `SupabaseSubmissionService`).
+  - Added optional Groq-backed text classification and vision safety checks for uploaded `ImageNote` files with automatic Layer 1 fallback if AI credentials are unset or throttled.
+- **Community Flagging & Auto-Hide Threshold (`ReportSubmissionAsync`)**:
+  - Added `report_count` across SQLite and Supabase (`database/schema.sql`, `public.student_reports` table with RLS policies), a device-guarded `localStorage` tracking helper (`storage.js`), and a subtle **Flag / Report** button on `StudentSourceCard.razor` that auto-hides submissions via soft delete at 3 reports.
+- **SarAI in Peer Study Hall & Navigation Rename**:
+  - Added the floating **SarAI** drawer trigger in `/community` (grounded in active filtered notes) and an **Ask SarAI** button inside `StudyNoteModal.razor`.
+  - Renamed **Search Hub** to **Research Discovery** across [NavMenu.razor](file:///c:/Users/Erick/ISourceKo/Components/Layout/NavMenu.razor), [Bookmarks.razor](file:///c:/Users/Erick/ISourceKo/Components/Pages/Bookmarks.razor), [Error.razor](file:///c:/Users/Erick/ISourceKo/Components/Pages/Error.razor), [NotFound.razor](file:///c:/Users/Erick/ISourceKo/Components/Pages/NotFound.razor), and docs.
+
+---
+
+### Previous Version Archives
+
+<details>
+<summary><strong>Version 1.3 Patch Notes</strong></summary>
 
 > [!NOTE]
 > Version 1.3 adds account-free browser session memory to **SarAI**, enables direct answers for study, thesis, and citation questions without requiring a search query first, and refines SarAI's voice into a warm, approachable, emoji-free scholarly companion backed by deterministic multi-layer scope enforcement.
 
 - **Account-Free Session Conversation Memory (`storage.js` + `ResearchAssistantModal.razor`)**:
   - Persists SarAI's conversation thread (up to the last 20 turns) in browser `sessionStorage` (`isourceko_sarai_session_v1`) so chat history survives page navigation and refreshes within the current browser session and clears automatically when the tab closes or when **Clear** is clicked.
-  - Passes up to the last 6–8 sanitized conversation turns (`ChatTurnContext`) to `IResearchAssistantService.AskSourcesAsync(...)` so SarAI retains context for follow-up questions without requiring user accounts.
+  - Passes up to the last 20 sanitized conversation turns (`ChatTurnContext`) to `IResearchAssistantService.AskSourcesAsync(...)` so SarAI retains context for follow-up questions without requiring user accounts.
 - **Direct Study, Thesis & Citation Answers (`ResearchAssistantService.cs`)**:
   - Updated SarAI's companion prompt so questions about citation formats (APA 7th, MLA 9th, Chicago 17th, BibTeX), thesis structure (RRL, methodology, problem statement, defense prep), and study concepts receive direct, clear answers right away instead of forcing search queries first—while continuing to prohibit invented titles, authors, DOIs, or `[1]` citations.
 - **Friendlier Tone & Multi-Layer Scope Enforcement (`PromptSecurityGuard.cs`)**:
   - Refined SarAI's system prompts and redirect copy into a friendly, encouraging scholarly-tutor voice with a strict zero-emoji rule.
   - Combined deterministic pre-LLM scope gating (`IsWithinAcademicScope`), `temperature = 0.0`, sanitized history turn checks (`SanitizeHistoryTurn`), and post-LLM output verification (`EnforceOutputScope`).
 
----
-
-### Previous Version Archives
+</details>
 
 <details>
 <summary><strong>Version 1.2 Patch Notes</strong></summary>
@@ -193,7 +210,7 @@ In ISourceKO, peer-submitted study guides, formula sheets, and reaction diagrams
 
 ---
 
-## Core Capabilities (v1.3)
+## Core Capabilities (v1.3.1)
 
 - **Portable JSON Save Files (Export & Import)**:
   - One-click export of saved bookmarks and YouTube lecture scratchpad notes into a portable `.json` archive that prevents browser cache data loss and simplifies sharing study packs with classmates.
@@ -262,7 +279,7 @@ ISourceKo/
 │   │   ├── MainLayout.razor                # Responsive master layout with sticky masthead & footer
 │   │   └── NavMenu.razor                   # Navigation bar with persisted bookmark badge & mobile drawer
 │   ├── Pages/                              # Application pages
-│   │   ├── Home.razor                      # Multi-Platform Search Hub, Video Theater & Citation Suite
+│   │   ├── Home.razor                      # Multi-Platform Research Discovery, Video Theater & Citation Suite
 │   │   ├── Community.razor                 # Student Submissions Study Hall (Peer Notes & Discussions)
 │   │   ├── SubmitSource.razor              # Form for students to deposit notes/diagrams or links
 │   │   ├── Bookmarks.razor                 # SQLite-persisted syllabus & multi-format bibliography exporter
@@ -311,7 +328,8 @@ ISourceKo/
 │   │   ├── IStudentSubmissionService.cs    # Student notes, upvotes, soft-delete & comments contract
 │   │   ├── IFileStorageService.cs          # Handling uploaded pictures of study notes
 │   │   ├── IBookmarkService.cs             # SQLite-backed study bookmarks & JSON import/export contract
-│   │   └── IResearchAssistantService.cs    # SarAI synthesis & query-helper contract
+│   │   ├── IResearchAssistantService.cs    # SarAI synthesis & query-helper contract
+│   │   └── IContentModerationService.cs    # AI-assisted text & image moderation contract
 │   ├── Providers/
 │   │   ├── OpenAlexSourceProvider.cs       # Live OpenAlex open-access scholarly works connector
 │   │   ├── ArXivSourceProvider.cs          # Live arXiv STEM preprints & PDF connector
@@ -326,13 +344,15 @@ ISourceKo/
 │   │   ├── ScienceDirectSourceProvider.cs  # Elsevier peer-reviewed journal connector
 │   │   └── CommunitySourceProvider.cs      # Queries Supabase/SQLite peer & system study notes
 │   ├── Security/
-│   │   └── PromptSecurityGuard.cs          # 5-layer prompt injection & XSS output guard
+│   │   ├── PromptSecurityGuard.cs          # 5-layer prompt injection & XSS output guard
+│   │   └── ContentModerationGuard.cs       # Deterministic profanity, URL, obfuscation & spam guard
 │   ├── CitationFormatter.cs                # Pure formatter for APA 7th, MLA 9th, Chicago 17th & BibTeX
 │   ├── SourceAggregatorService.cs          # Concurrent fan-out & balanced provider interleaving
 │   ├── SupabaseSubmissionService.cs        # Supabase Postgrest repository with SQLite fallback
 │   ├── StudentSubmissionService.cs         # EF Core SQLite repository for student archive
 │   ├── StudyNoteGeneratorService.cs        # Generates structured study sheets & submission templates
 │   ├── ResearchAssistantService.cs         # OpenAI-compatible grounded AI service (Groq/OpenRouter)
+│   ├── ContentModerationService.cs         # Groq-backed text & image moderation with Layer 1 fallback
 │   ├── LocalFileStorageService.cs          # Stores student photos in wwwroot/uploads/
 │   └── BookmarkService.cs                  # Write-through cached SQLite bookmark service
 │
@@ -343,7 +363,9 @@ ISourceKo/
 │   ├── CitationFormatterTests.cs
 │   ├── StudyNoteGeneratorServiceTests.cs
 │   ├── BookmarkServiceTests.cs
-│   └── PromptSecurityGuardTests.cs
+│   ├── PromptSecurityGuardTests.cs
+│   ├── ContentModerationGuardTests.cs
+│   └── ContentModerationServiceTests.cs
 │
 ├── Styles/                                 # CSS Source Directory
 │   └── tailwind.css                        # Tailwind base directives & micro-interaction components

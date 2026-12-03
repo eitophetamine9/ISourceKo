@@ -174,7 +174,20 @@
 <ImageModal ImageUrl="@activeModalImage" OnClose="CloseImageModal" />
 
 <!-- In-App Study Note Reader Modal -->
-<StudyNoteModal Note="@activeModalNote" OnClose="CloseNoteModal" />
+<StudyNoteModal Note="@activeModalNote" OnClose="CloseNoteModal" OnAskAssistant="OpenAssistantForNote" />
+
+<!-- Floating SarAI Trigger for Peer Notes & Archive -->
+<button type="button"
+        @onclick="OpenAssistant"
+        title="Open SarAI grounded in peer & system study notes"
+        class="btn-press fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 pl-2.5 pr-4 py-2 rounded-full bg-oxford-950 hover:bg-oxford-800 text-bone text-xs font-bold shadow-pop border border-oxford-700 transition-all">
+    <img src="images/sarai-icon.png" alt="" class="w-6 h-6 object-contain" />
+    <span>SarAI</span>
+</button>
+
+<ResearchAssistantModal IsOpen="isAssistantOpen"
+                        Sources="GetAssistantSources()"
+                        OnClose="CloseAssistant" />
 
 @code {
     [SupplyParameterFromQuery(Name = "note")]
@@ -189,6 +202,8 @@
     private bool isLoading = true;
     private string? activeModalImage;
     private StudentSubmission? activeModalNote;
+    private StudentSubmission? assistantFocusNote;
+    private bool isAssistantOpen = false;
     private string? handledNoteQuery;
 
     private IEnumerable<StudentSubmission> VisibleSubmissions => originFilter switch
@@ -272,6 +287,45 @@
     private void CloseNoteModal()
     {
         activeModalNote = null;
+    }
+
+    private void OpenAssistant()
+    {
+        assistantFocusNote = null;
+        isAssistantOpen = true;
+    }
+
+    private void OpenAssistantForNote(StudentSubmission note)
+    {
+        activeModalNote = null;
+        assistantFocusNote = note;
+        isAssistantOpen = true;
+    }
+
+    private void CloseAssistant()
+    {
+        isAssistantOpen = false;
+        assistantFocusNote = null;
+    }
+
+    private IReadOnlyList<SourceItem> GetAssistantSources()
+    {
+        var pool = assistantFocusNote != null
+            ? new[] { assistantFocusNote }
+            : VisibleSubmissions.Take(10);
+
+        return pool.Select(sub =>
+        {
+            var item = sub.ToSourceItem();
+            if (!string.IsNullOrWhiteSpace(sub.NoteContent))
+            {
+                var snippet = sub.NoteContent.Length > 600
+                    ? sub.NoteContent.Substring(0, 600) + "..."
+                    : sub.NoteContent;
+                item.Description = $"{sub.Description}\n\nStudy Sheet Excerpt:\n{snippet}";
+            }
+            return item;
+        }).ToList();
     }
 
     private void HandleSubmissionDeleted(string id)

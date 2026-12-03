@@ -113,6 +113,13 @@ public static class DatabaseInitializer
                     "ALTER TABLE \"StudentSubmissions\" ADD COLUMN \"IsSystemGenerated\" INTEGER NOT NULL DEFAULT 0;");
                 logger.LogInformation("Upgraded StudentSubmissions table with IsSystemGenerated column.");
             }
+
+            if (!columns.Contains("ReportCount"))
+            {
+                await db.Database.ExecuteSqlRawAsync(
+                    "ALTER TABLE \"StudentSubmissions\" ADD COLUMN \"ReportCount\" INTEGER NOT NULL DEFAULT 0;");
+                logger.LogInformation("Upgraded StudentSubmissions table with ReportCount column.");
+            }
         }
         finally
         {

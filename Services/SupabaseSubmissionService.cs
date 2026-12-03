@@ -3,6 +3,7 @@ using ISourceKO.Models;
 using ISourceKO.Models.Enums;
 using ISourceKO.Models.Supabase;
 using ISourceKO.Services.Interfaces;
+using ISourceKO.Services.Security;
 using Microsoft.EntityFrameworkCore;
 using static Supabase.Postgrest.Constants;
 
@@ -143,6 +144,15 @@ public class SupabaseSubmissionService : IStudentSubmissionService
 
     public async Task<StudentSubmission> AddSubmissionAsync(StudentSubmission submission)
     {
+        if (!submission.IsSystemGenerated)
+        {
+            var check = ContentModerationGuard.ValidateSubmission(submission);
+            if (!check.IsAllowed)
+            {
+                throw new InvalidOperationException(check.Reason ?? "Submission blocked by moderation policy.");
+            }
+        }
+
         submission.SubmittedAt = DateTime.UtcNow;
 
         if (_supabaseClient != null)
@@ -297,6 +307,58 @@ public class SupabaseSubmissionService : IStudentSubmissionService
         return 0;
     }
 
+    public const int AutoHideReportThreshold = 3;
+
+    public async Task<(bool Reported, int ReportCount, bool AutoHidden)> ReportSubmissionAsync(string id, string clientId, string? reason = null)
+    {
+        if (_supabaseClient != null && long.TryParse(id, out var numericId))
+        {
+            try
+            {
+                var existing = await _supabaseClient
+                    .From<StudentSubmissionModel>()
+                    .Where(s => s.Id == numericId)
+                    .Single();
+
+                if (existing != null)
+                {
+                    existing.ReportCount++;
+                    var autoHidden = existing.ReportCount >= AutoHideReportThreshold;
+                    if (autoHidden)
+                    {
+                        existing.DeletedAt = DateTime.UtcNow;
+                    }
+
+                    await _supabaseClient
+                        .From<StudentSubmissionModel>()
+                        .Where(s => s.Id == numericId)
+                        .Update(existing);
+
+                    _logger.LogInformation("Reported submission {Id} in Supabase (count={Count}, autoHidden={Hidden}).", id, existing.ReportCount, autoHidden);
+                    return (true, existing.ReportCount, autoHidden);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to report submission {Id} in Supabase; falling back to SQLite.", id);
+            }
+        }
+
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.StudentSubmissions.FindAsync(id);
+        if (entity == null) return (false, 0, false);
+
+        entity.ReportCount++;
+        var sqliteAutoHidden = entity.ReportCount >= AutoHideReportThreshold;
+        if (sqliteAutoHidden)
+        {
+            db.StudentSubmissions.Remove(entity);
+        }
+
+        await db.SaveChangesAsync();
+        return (true, entity.ReportCount, sqliteAutoHidden);
+    }
+
     public async Task<bool> SoftDeleteSubmissionAsync(string id)
     {
         if (_supabaseClient != null && long.TryParse(id, out var numericId))
@@ -344,6 +406,9 @@ public class SupabaseSubmissionService : IStudentSubmissionService
 
         var cleanAuthor = string.IsNullOrWhiteSpace(author) ? "Fellow Student" : author.Trim();
         var cleanText = text.Trim();
+
+        var commentCheck = ContentModerationGuard.ValidateComment(cleanAuthor, cleanText);
+        if (!commentCheck.IsAllowed) return false;
 
         if (_supabaseClient != null && long.TryParse(submissionId, out var numericId))
         {
@@ -485,6 +550,7 @@ public class SupabaseSubmissionService : IStudentSubmissionService
             SchoolOrProgram = entity.SchoolOrProgram,
             SubmittedAt = entity.SubmittedAt,
             Upvotes = entity.Upvotes,
+            ReportCount = entity.ReportCount,
             Tags = tags,
             Comments = entity.Comments.Select(c => new StudentComment
             {

@@ -4,6 +4,7 @@ using ISourceKO.Data.Entities;
 using ISourceKO.Models;
 using ISourceKO.Models.Enums;
 using ISourceKO.Services.Interfaces;
+using ISourceKO.Services.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace ISourceKO.Services;
@@ -79,6 +80,15 @@ public class StudentSubmissionService : IStudentSubmissionService
 
     public async Task<StudentSubmission> AddSubmissionAsync(StudentSubmission submission)
     {
+        if (!submission.IsSystemGenerated)
+        {
+            var check = ContentModerationGuard.ValidateSubmission(submission);
+            if (!check.IsAllowed)
+            {
+                throw new InvalidOperationException(check.Reason ?? "Submission blocked by moderation policy.");
+            }
+        }
+
         await using var db = await _dbFactory.CreateDbContextAsync();
 
         if (string.IsNullOrWhiteSpace(submission.Id))
@@ -142,6 +152,9 @@ public class StudentSubmissionService : IStudentSubmissionService
     {
         if (string.IsNullOrWhiteSpace(text)) return false;
 
+        var commentCheck = ContentModerationGuard.ValidateComment(author, text);
+        if (!commentCheck.IsAllowed) return false;
+
         await using var db = await _dbFactory.CreateDbContextAsync();
 
         var exists = await db.StudentSubmissions.AnyAsync(s => s.Id == submissionId);
@@ -159,6 +172,25 @@ public class StudentSubmissionService : IStudentSubmissionService
         db.StudentComments.Add(comment);
         await db.SaveChangesAsync();
         return true;
+    }
+
+    public const int AutoHideReportThreshold = 3;
+
+    public async Task<(bool Reported, int ReportCount, bool AutoHidden)> ReportSubmissionAsync(string id, string clientId, string? reason = null)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.StudentSubmissions.FindAsync(id);
+        if (entity == null) return (false, 0, false);
+
+        entity.ReportCount++;
+        var autoHidden = entity.ReportCount >= AutoHideReportThreshold;
+        if (autoHidden)
+        {
+            db.StudentSubmissions.Remove(entity);
+        }
+
+        await db.SaveChangesAsync();
+        return (true, entity.ReportCount, autoHidden);
     }
 
     public async Task<bool> SoftDeleteSubmissionAsync(string id)
@@ -199,6 +231,7 @@ public class StudentSubmissionService : IStudentSubmissionService
             SchoolOrProgram = entity.SchoolOrProgram,
             SubmittedAt = entity.SubmittedAt,
             Upvotes = entity.Upvotes,
+            ReportCount = entity.ReportCount,
             Tags = tags,
             Comments = entity.Comments
                 .OrderByDescending(c => c.CreatedAt)

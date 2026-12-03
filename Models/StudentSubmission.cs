@@ -37,6 +37,8 @@ public class StudentSubmission
 
     public int Upvotes { get; set; } = 0;
 
+    public int ReportCount { get; set; } = 0;
+
     public List<string> Tags { get; set; } = new();
 
     public List<StudentComment> Comments { get; set; } = new();

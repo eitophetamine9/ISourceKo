@@ -113,6 +113,12 @@ builder.Services.AddHttpClient("ResearchAI", client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("ISourceKO/2.1 ResearchAssistant");
     client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
 });
+builder.Services.AddHttpClient("ContentModeration", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("ISourceKO/1.3.1 ContentModeration");
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+});
 
 // Configure SQLite Persistence via Entity Framework Core
 var envConnString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
@@ -148,6 +154,7 @@ builder.Services.AddSingleton<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddSingleton<ISearchAnalyticsService, SearchAnalyticsService>();
 builder.Services.AddScoped<IBookmarkService, BookmarkService>();
 builder.Services.AddScoped<IResearchAssistantService, ResearchAssistantService>();
+builder.Services.AddScoped<IContentModerationService, ContentModerationService>();
 
 // Register Multi-Platform Source Providers (OpenAlex primary open-access + live connectors)
 builder.Services.AddTransient<ISourceProvider, OpenAlexSourceProvider>();

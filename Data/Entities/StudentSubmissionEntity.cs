@@ -42,6 +42,8 @@ public class StudentSubmissionEntity
 
     public int Upvotes { get; set; } = 0;
 
+    public int ReportCount { get; set; } = 0;
+
     public string TagsJson { get; set; } = "[]";
 
     public List<StudentCommentEntity> Comments { get; set; } = new();

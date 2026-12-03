@@ -172,6 +172,21 @@
                     <span>@Submission.Upvotes</span>
                 </button>
 
+                <!-- Report Flag Action -->
+                <button type="button"
+                        @onclick="ReportNote"
+                        disabled="@(isReporting || isReported)"
+                        title="@(isReported ? "Reported for review" : "Report inappropriate content")"
+                        class="btn-press inline-flex items-center gap-1 px-2 py-1 rounded border text-xs transition-colors @(isReported ? "border-amber-300 bg-amber-50 text-amber-700" : "border-oxford-200 text-oxford-400 hover:text-amber-700 hover:border-amber-300 hover:bg-amber-50")">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2z" />
+                    </svg>
+                    @if (isReported)
+                    {
+                        <span class="text-[10px] font-bold">Flagged</span>
+                    }
+                </button>
+
                 <!-- Soft-Delete / Remove Action -->
                 <button type="button"
                         @onclick="DeleteNote"
@@ -247,6 +262,8 @@
 
     private bool isUpvoted = false;
     private bool isUpvoting = false;
+    private bool isReported = false;
+    private bool isReporting = false;
     private bool isDeleting = false;
     private bool showComments = false;
     private string newCommentAuthor = string.Empty;
@@ -263,6 +280,7 @@
             try
             {
                 isUpvoted = await JS.InvokeAsync<bool>("isourcekoStorage.hasUpvoted", Submission.Id);
+                isReported = await JS.InvokeAsync<bool>("isourcekoStorage.hasReported", Submission.Id);
                 StateHasChanged();
             }
             catch { }
@@ -339,6 +357,39 @@
         finally
         {
             isPostingComment = false;
+        }
+    }
+
+    private async Task ReportNote()
+    {
+        if (isReporting || isReported) return;
+        isReporting = true;
+
+        try
+        {
+            var clientId = "anonymous";
+            try { clientId = await JS.InvokeAsync<string>("isourcekoStorage.getOrCreateClientId"); } catch { }
+
+            var (reported, count, autoHidden) = await SubmissionService.ReportSubmissionAsync(
+                Submission.Id,
+                clientId,
+                "Flagged by community member");
+
+            if (reported)
+            {
+                Submission.ReportCount = count;
+                isReported = true;
+                try { await JS.InvokeVoidAsync("isourcekoStorage.markReported", Submission.Id); } catch { }
+
+                if (autoHidden)
+                {
+                    await OnDelete.InvokeAsync(Submission.Id);
+                }
+            }
+        }
+        finally
+        {
+            isReporting = false;
         }
     }
 

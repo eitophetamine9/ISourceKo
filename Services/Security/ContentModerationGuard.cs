@@ -53,6 +53,39 @@ public static partial class ContentModerationGuard
         return ModerationResult.Allowed();
     }
 
+    private static readonly string[] BlockedUrlKeywords =
+    {
+        "pornhub", "xvideos", "xnxx", "onlyfans", "chaturbate", "redtube", "youporn", "hentai", "rule34",
+        "bit.ly", "tinyurl.com", "grabify", "iplogger"
+    };
+
+    public static ModerationResult ValidateExternalUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return ModerationResult.Allowed();
+        }
+
+        var trimmed = url.Trim();
+        if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return ModerationResult.Blocked(
+                "External links must use a valid http:// or https:// web address.",
+                new[] { "unsafe_url_scheme" });
+        }
+
+        var hostAndPath = $"{uri.Host}{uri.AbsolutePath}".ToLowerInvariant();
+        if (BlockedUrlKeywords.Any(k => hostAndPath.Contains(k, StringComparison.OrdinalIgnoreCase)))
+        {
+            return ModerationResult.Blocked(
+                "That external domain or link shortener is not permitted in the Peer Study Archive. Please share a direct academic or educational link.",
+                new[] { "disallowed_url" });
+        }
+
+        return ModerationResult.Allowed();
+    }
+
     /// <summary>
     /// Strips control/zero-width characters and normalizes common leetspeak obfuscations
     /// for reliable moderation matching.

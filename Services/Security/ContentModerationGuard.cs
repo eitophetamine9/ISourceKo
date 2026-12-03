@@ -187,6 +187,7 @@ public static partial class ContentModerationGuard
             if (rawCh >= '\u200B' && rawCh <= '\u200F') continue;
             if (rawCh >= '\u202A' && rawCh <= '\u202E') continue;
             if (rawCh == '\uFEFF') continue;
+            if (rawCh == '*' || rawCh == '_') continue;
 
             var ch = char.ToLowerInvariant(rawCh) switch
             {
@@ -196,13 +197,20 @@ public static partial class ContentModerationGuard
                 '4' or '@' => 'a',
                 '5' or '$' => 's',
                 '7' => 't',
-                '*' or '_' or '-' or '.' => ' ',
+                '-' or '.' => ' ',
                 _ => char.ToLowerInvariant(rawCh)
             };
             sb.Append(ch);
         }
 
         var collapsed = RepeatedCharRegex.Replace(sb.ToString(), "$1$1");
-        return Regex.Replace(collapsed, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();
+        var spaced = Regex.Replace(collapsed, @"\s+", " ", RegexOptions.None, TimeSpan.FromSeconds(1)).Trim();
+        // Join single-character spaced/dotted evasion like "f u c k" or "s.h.i.t" into whole words
+        return Regex.Replace(
+            spaced,
+            @"\b(?:[a-z]\s+){2,}[a-z]\b",
+            m => m.Value.Replace(" ", string.Empty),
+            RegexOptions.None,
+            TimeSpan.FromSeconds(1));
     }
 }

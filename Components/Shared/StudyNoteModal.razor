@@ -122,7 +122,17 @@
                     }
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex items-center flex-wrap gap-2">
+                    @if (OnAskAssistant.HasDelegate)
+                    {
+                        <button type="button"
+                                @onclick="AskSarai"
+                                title="Ask SarAI to explain or quiz you on this study note"
+                                class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-oxford-300 text-oxford-950 hover:bg-oxford-50 rounded text-xs font-bold">
+                            <img src="images/sarai-icon.png" alt="" class="w-4 h-4 object-contain" />
+                            <span>Ask SarAI</span>
+                        </button>
+                    }
                     <button type="button"
                             @onclick="CopyShareLink"
                             title="Copy direct share link to this study note"
@@ -153,6 +163,7 @@
 @code {
     [Parameter] public StudentSubmission? Note { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<StudentSubmission> OnAskAssistant { get; set; }
 
     private bool isCopied = false;
     private bool isLinkCopied = false;
@@ -210,6 +221,15 @@
             await JS.InvokeVoidAsync("isourcekoStorage.downloadTextFile", filename, text);
         }
         catch { }
+    }
+
+    private async Task AskSarai()
+    {
+        if (Note == null) return;
+        if (OnAskAssistant.HasDelegate)
+        {
+            await OnAskAssistant.InvokeAsync(Note);
+        }
     }
 
     private async Task Close()

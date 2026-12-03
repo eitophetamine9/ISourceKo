@@ -1,12 +1,13 @@
 // ISourceKO Client-Side Storage, Clipboard & Export Helpers
 window.isourcekoStorage = (function () {
     const UPVOTE_KEY = 'isourceko_upvoted_ids';
+    const REPORT_KEY = 'isourceko_reported_ids';
     const NOTES_PREFIX = 'isourceko_video_notes_';
     const CLIENT_ID_KEY = 'isourceko_client_id';
 
-    function getUpvotedSet() {
+    function getIdSet(storageKey) {
         try {
-            const raw = localStorage.getItem(UPVOTE_KEY);
+            const raw = localStorage.getItem(storageKey);
             const parsed = raw ? JSON.parse(raw) : [];
             return new Set(Array.isArray(parsed) ? parsed : []);
         } catch {
@@ -14,9 +15,9 @@ window.isourcekoStorage = (function () {
         }
     }
 
-    function saveUpvotedSet(set) {
+    function saveIdSet(storageKey, set) {
         try {
-            localStorage.setItem(UPVOTE_KEY, JSON.stringify(Array.from(set)));
+            localStorage.setItem(storageKey, JSON.stringify(Array.from(set)));
         } catch { }
     }
 
@@ -59,20 +60,31 @@ window.isourcekoStorage = (function () {
         },
 
         hasUpvoted: function (id) {
-            return getUpvotedSet().has(id);
+            return getIdSet(UPVOTE_KEY).has(id);
         },
 
         markUpvoted: function (id) {
-            const set = getUpvotedSet();
+            const set = getIdSet(UPVOTE_KEY);
             set.add(id);
-            saveUpvotedSet(set);
+            saveIdSet(UPVOTE_KEY, set);
             return true;
         },
 
         unmarkUpvoted: function (id) {
-            const set = getUpvotedSet();
+            const set = getIdSet(UPVOTE_KEY);
             set.delete(id);
-            saveUpvotedSet(set);
+            saveIdSet(UPVOTE_KEY, set);
+            return true;
+        },
+
+        hasReported: function (id) {
+            return getIdSet(REPORT_KEY).has(id);
+        },
+
+        markReported: function (id) {
+            const set = getIdSet(REPORT_KEY);
+            set.add(id);
+            saveIdSet(REPORT_KEY, set);
             return true;
         },
 

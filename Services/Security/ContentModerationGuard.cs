@@ -11,6 +11,48 @@ public static partial class ContentModerationGuard
 {
     private static readonly Regex RepeatedCharRegex = new(@"(.)\1{2,}", RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
+    private static readonly Regex ProfanityOrHarassmentRegex = new(
+        @"\b(f+u+c+k+(?:ing|ed|er|s)?|s+h+i+t+(?:ty|ting|s)?|b+i+t+c+h+(?:es|ing)?|a+s+s+h+o+l+e+s?|b+a+s+t+a+r+d+s?|c+u+n+t+s?|d+i+c+k+h+e+a+d+s?|m+o+t+h+e+r+f+u+c+k+\w*|w+h+o+r+e+s?|s+l+u+t+s?|r+e+t+a+r+d+\w*|k+i+l+l+\s+y+o+u+r+s+e+l+f|k+y+s+|g+o+\s+d+i+e+)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
+    private static readonly Regex ExplicitOrNsfwRegex = new(
+        @"\b(p+o+r+n+(?:o|ography|hub)?|n+s+f+w+|h+e+n+t+a+i+|x+v+i+d+e+o+s+|o+n+l+y+f+a+n+s+|x+x+x+|s+e+x+t+i+n+g+|n+u+d+e+s+|e+r+o+t+i+c+a+|f+u+c+k+b+u+d+d+y+)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled,
+        TimeSpan.FromSeconds(1));
+
+    public static ModerationResult ValidateTextContent(string? text, string fieldLabel = "content")
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return ModerationResult.Allowed();
+        }
+
+        var normalized = NormalizeForScan(text);
+        try
+        {
+            if (ProfanityOrHarassmentRegex.IsMatch(normalized))
+            {
+                return ModerationResult.Blocked(
+                    $"Your {fieldLabel} appears to contain profanity or harassing language. Please keep peer contributions respectful and academic.",
+                    new[] { "profanity_or_harassment" });
+            }
+
+            if (ExplicitOrNsfwRegex.IsMatch(normalized))
+            {
+                return ModerationResult.Blocked(
+                    $"Your {fieldLabel} appears to contain sexually explicit or NSFW references that are not permitted in the study archive.",
+                    new[] { "explicit_content" });
+            }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            return ModerationResult.Blocked($"Validation timed out while inspecting {fieldLabel}. Please shorten the text and try again.");
+        }
+
+        return ModerationResult.Allowed();
+    }
+
     /// <summary>
     /// Strips control/zero-width characters and normalizes common leetspeak obfuscations
     /// for reliable moderation matching.

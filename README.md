@@ -414,3 +414,11 @@ dotnet test ISourceKO.Tests/ISourceKO.Tests.csproj -c Release
 ### 5. Optional Environment Variables (Cloud DB & SarAI)
 - `Supabase__Url` and `Supabase__Key` — Enable Supabase PostgreSQL persistence for community notes and comments (falls back to SQLite automatically if unset).
 - `AI__ApiKey`, `AI__Provider`, `AI__Model`, and `AI__Endpoint` — Enable **SarAI** (defaults to Groq `openai/gpt-oss-120b` via `https://api.groq.com/openai/v1/chat/completions`).
+
+---
+
+## License & Attribution
+
+This repository and codebase are licensed under the **[MIT License](LICENSE)** — Copyright (c) 2026 **John Erick Santizo (`eitophetamine9`)**.
+
+Any use, fork, modification, or redistribution of this repository or substantial portions of its source code must retain the copyright notice and license terms, and give clear credit to **John Erick Santizo ([eitophetamine9](https://github.com/eitophetamine9))** and the original **[ISourceKO](https://github.com/eitophetamine9/ISourceKo)** repository.

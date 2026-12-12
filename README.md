@@ -32,8 +32,11 @@
   <a href="https://nodejs.org/" target="_blank">
     <img src="https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white" alt="Node.js" />
   </a>
+  <a href="https://isourceko.onrender.com" target="_blank">
+    <img src="https://img.shields.io/badge/Live_Demo-Render-46E3B7?style=flat&logo=render&logoColor=0B0D0E" alt="Live Demo on Render" />
+  </a>
   <a href="https://isourceko-web-production.up.railway.app" target="_blank">
-    <img src="https://img.shields.io/badge/Live_Demo-Railway-0B0D0E?style=flat&logo=railway&logoColor=white" alt="Live Demo on Railway" />
+    <img src="https://img.shields.io/badge/Railway-Expiring_Soon-0B0D0E?style=flat&logo=railway&logoColor=white" alt="Railway Deployment (Expiring Soon)" />
   </a>
 </p>
 
@@ -41,7 +44,8 @@
 
 In addition, ISourceKO features a SQLite-persisted **Peer Exchange Archive** where students deposit handwritten notes, formula cheat sheets, diagrams, or study links with zoomable darkroom inspection, peer discussion comments, and device-guarded upvoting.
 
-Live Deployment: **[https://isourceko-web-production.up.railway.app](https://isourceko-web-production.up.railway.app)**  
+Live Deployment (Render): **[https://isourceko.onrender.com](https://isourceko.onrender.com)**  
+Legacy Deployment (Railway — Expiring Soon): **[https://isourceko-web-production.up.railway.app](https://isourceko-web-production.up.railway.app)**  
 Repository: **[https://github.com/eitophetamine9/ISourceKo](https://github.com/eitophetamine9/ISourceKo)**
 
 ---

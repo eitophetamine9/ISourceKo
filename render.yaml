@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: isourceko
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: AI__Provider
+        value: Groq
+      - key: AI__Model
+        value: openai/gpt-oss-120b
+      - key: AI__Endpoint
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: AI__ApiKey
+        sync: false
+      - key: Supabase__Url
+        sync: false
+      - key: Supabase__Key
+        sync: false
